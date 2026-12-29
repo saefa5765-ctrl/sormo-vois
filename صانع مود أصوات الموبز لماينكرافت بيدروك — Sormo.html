@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صانع مود أصوات الموبز لماينكرافت بيدروك — Sormo</title>
+  <style>
+    :root {
+      --bg: #0e1217;
+      --surface: #161c24;
+      --elevated: #1c2430;
+      --input: #0b0f14;
+      --border: #273240;
+      --border-strong: #374759;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --emerald: #2ecc71;
+      --emerald-dark: #22b45e;
+      --emerald-soft: rgba(46, 204, 113, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --r-lg: 16px;
+      --r-md: 12px;
+      --r-sm: 9px;
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; direction: ltr; unicode-bidi: embed; }
+    .container { width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 14px; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--emerald); }
+
+    /* Toast */
+    #toastWrap {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 3000;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    @media (min-width: 640px) { #toastWrap { left: auto; right: 20px; width: 390px; } }
+    .toast {
+      pointer-events: auto; background: var(--elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--r-md); padding: 11px 14px; font-size: 13px; font-weight: 700;
+      box-shadow: var(--shadow); display: flex; align-items: flex-start; gap: 8px;
+      animation: tIn .18s ease;
+    }
+    .toast.success { border-color: var(--emerald); }
+    .toast.error { border-color: var(--red); }
+    .toast.warn { border-color: var(--amber); }
+    .toast.info { border-color: var(--cyan); }
+    @keyframes tIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Header */
+    .top-header {
+      position: sticky; top: 0; z-index: 120;
+      background: rgba(14, 18, 23, 0.94);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
+      background: var(--emerald-soft); border: 2px solid var(--emerald);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), inset 0 -2px 0 rgba(0,0,0,0.3);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; color: #fff; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .badge-sormo {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px;
+      background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(46,204,113,0.4);
+    }
+    .header-stats {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700;
+    }
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    }
+    .stat-pill.emerald { background: var(--emerald-soft); border-color: rgba(46,204,113,0.4); color: #86efac; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--amber); }
+    .dot.green { background: var(--emerald); }
+    .dot.red { background: var(--red); }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 8px 14px; border-radius: var(--r-sm);
+      border: 1px solid transparent; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all .15s ease; white-space: nowrap;
+    }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-sm { min-height: 36px; padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-emerald {
+      background: var(--emerald); color: #062111;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -2px 0 rgba(0,0,0,0.22);
+    }
+    .btn-emerald:hover:not(:disabled) { background: var(--emerald-dark); color: #fff; }
+    .btn-surface { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .btn-surface:hover:not(:disabled) { border-color: var(--emerald); color: #fff; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger-soft { background: var(--red-soft); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+    .btn-amber-soft { background: var(--amber-soft); border-color: rgba(245,158,11,0.45); color: #fde68a; }
+    .btn-cyan-soft { background: var(--cyan-soft); border-color: rgba(56,189,248,0.4); color: #bae6fd; }
+
+    /* Banner */
+    .env-banner {
+      display: none; margin-top: 12px; padding: 11px 14px; border-radius: var(--r-md);
+      background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.45);
+      color: #fde68a; font-size: 12.5px; gap: 9px; align-items: flex-start;
+    }
+    .env-banner.show { display: flex; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; flex-direction: column; gap: 10px; margin-top: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 12px;
+    }
+    .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .search-input {
+      flex: 1; min-width: 200px; min-height: 44px; padding: 9px 13px;
+      border-radius: var(--r-sm); background: var(--input); border: 1px solid var(--border);
+      color: var(--text); font-size: 13.5px; outline: none;
+    }
+    .search-input:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-soft); }
+    .chips-scroll {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chip {
+      flex-shrink: 0; min-height: 38px; padding: 6px 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--input); color: var(--muted);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all .14s ease;
+    }
+    .chip:hover { border-color: var(--emerald); color: #fff; }
+    .chip.active { background: var(--emerald); border-color: var(--emerald); color: #052010; }
+    .chip.recorded-toggle.active { background: var(--cyan); border-color: var(--cyan); color: #052030; }
+
+    /* Grid & Mob Cards */
+    .catalog-meta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: 14px; font-size: 12.5px; color: var(--muted);
+    }
+    .mobs-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px;
+    }
+    @media (min-width: 600px) { .mobs-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .mobs-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1240px) { .mobs-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .mob-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-md); overflow: hidden; cursor: pointer;
+      display: flex; flex-direction: column;
+      transition: transform .13s ease, border-color .15s ease, box-shadow .15s ease;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+    }
+    .mob-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+    .mob-card.has-rec { border-color: rgba(46,204,113,0.65); box-shadow: 0 0 0 1px rgba(46,204,113,0.35), 0 6px 18px rgba(0,0,0,0.3); }
+    .mob-card-bar { height: 5px; width: 100%; background: var(--accent, var(--emerald)); }
+    .mob-card-body { padding: 12px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .mob-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .mob-avatar-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mob-avatar {
+      width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+      background: var(--input); border: 1px solid var(--border);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.08), inset 0 -2px 0 rgba(0,0,0,0.35);
+    }
+    .mob-ar { font-size: 14.5px; font-weight: 800; color: #fff; line-height: 1.25; }
+    .mob-en { font-size: 11.5px; color: var(--muted); direction: ltr; text-align: right; }
+    .status-tag {
+      font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .status-tag.empty { background: var(--input); color: var(--dim); border: 1px solid var(--border); }
+    .status-tag.done { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(46,204,113,0.4); }
+    .status-tag.alias { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .mob-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: auto; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.05);
+      font-size: 11.5px; color: var(--muted);
+    }
+
+    /* Modals */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 1500;
+      background: rgba(5, 8, 12, 0.82); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 10px;
+      overflow-y: auto;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto;
+      background: var(--elevated); border: 1px solid var(--border-strong);
+      border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
+      position: relative;
+    }
+    .modal.sm { max-width: 520px; }
+    .modal-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .modal-close {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      background: var(--input); border: 1px solid var(--border); color: var(--muted);
+      font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { color: #fff; border-color: var(--emerald); }
+    .box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 12px; margin-top: 12px;
+    }
+    .field { margin-top: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .input, .select {
+      width: 100%; min-height: 44px; padding: 9px 12px; border-radius: var(--r-sm);
+      background: var(--input); border: 1px solid var(--border); color: var(--text);
+      font-size: 13.5px; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--emerald); }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 540px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    /* Slot Cards inside Recording Studio */
+    .slot-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 12px; margin-top: 11px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .slot-card.recorded { border-color: rgba(46,204,113,0.55); }
+    .slot-card.recording { border-color: var(--red); box-shadow: 0 0 0 2px var(--red-soft); }
+    .slot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .event-badge {
+      font-size: 11px; color: var(--cyan); background: var(--input);
+      border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px;
+    }
+    .dur-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
+      font-size: 12px;
+    }
+    .mode-pills { display: flex; gap: 4px; background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+    .mode-pill {
+      flex: 1; min-height: 32px; border: none; border-radius: 6px;
+      background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .mode-pill.active { background: var(--elevated); color: #fff; border: 1px solid var(--border-strong); }
+
+    /* Live Recorder Visualizer */
+    .live-box {
+      background: var(--input); border: 1px solid rgba(239,68,68,0.45);
+      border-radius: var(--r-sm); padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .live-canvas { width: 100%; height: 34px; border-radius: 6px; background: #070a0e; display: block; }
+    .prog-track { position: relative; height: 14px; border-radius: 999px; background: #070a0e; border: 1px solid var(--border-strong); margin-top: 12px; }
+    .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--cyan); transition: background-color .15s ease; }
+    .prog-tick { position: absolute; top: -4px; bottom: -4px; width: 3px; background: #fff; border-radius: 2px; box-shadow: 0 0 6px #fff; }
+    .prog-tick-lbl { position: absolute; top: -18px; transform: translateX(50%); font-size: 10px; font-weight: 800; color: #fff; white-space: nowrap; }
+
+    /* Dual Comparison */
+    .compare-box {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: var(--r-sm); padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .slot-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .slot-actions .btn { flex: 1; min-width: 120px; }
+    .audio-preview { width: 100%; height: 38px; }
+    .vol-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+    .vol-row input[type="range"] { flex: 1; accent-color: var(--emerald); }
+
+    /* Code preview & Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tab-btn {
+      min-height: 36px; padding: 5px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--input); color: var(--muted);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--emerald-soft); border-color: var(--emerald); color: #86efac; }
+    .code-box {
+      background: #090d12; border: 1px solid var(--border); border-radius: var(--r-sm);
+      padding: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px; color: #cbd5e1; direction: ltr; text-align: left;
+      max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: 28px; padding: 18px 0; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 12.5px; color: var(--muted);
+    }
+    .meter-bar { height: 14px; border-radius: 999px; background: var(--input); border: 1px solid var(--border); overflow: hidden; margin-top: 6px; }
+    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--emerald), var(--amber), var(--red)); transition: width .06s linear; }
+    .empty-state {
+      display: none; text-align: center; padding: 44px 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toastWrap"></div>
+
+  <!-- Sticky Header -->
+  <header class="top-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon">🎙️</div>
+        <div>
+          <div class="brand-title">
+            صانع مود أصوات الموبز لماينكرافت بيدروك
+            <span class="badge-sormo">Sormo</span>
+          </div>
+          <div class="header-stats" style="margin-top:3px">
+            <span class="stat-pill emerald" id="recCountPill">0 صوت مسجّل</span>
+            <span class="stat-pill" id="estSizePill">≈ 0.00 MB</span>
+            <span class="stat-pill" id="saveStatusPill"><span class="dot green" id="saveDot"></span><span id="saveText">حفظ تلقائي</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-surface btn-sm" id="openMicBtn">
+          <span class="dot" id="micDot"></span>
+          <span>الميكروفون</span>
+        </button>
+        <button type="button" class="btn btn-emerald btn-sm" id="openExportBtn">
+          <span>📦</span>
+          <span>تصدير المود</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Iframe warning -->
+    <div id="iframeBanner" class="env-banner" role="alert">
+      <span style="font-size:18px">⚠️</span>
+      <div>
+        <strong>تنبيه بيئة التشغيل:</strong> هذه الصفحة مفتوحة داخل <strong>إطار معاينة مدمج (iframe)</strong>، وقد يمنع المتصفح الميكروفون أو تحميل الملفات هنا. افتح ملف <strong>index.html</strong> مباشرة عبر <strong>Chrome</strong> على رابط <strong>HTTPS</strong> (مثل GitHub Pages أو Netlify).
+      </div>
+    </div>
+
+    <!-- Search, Filter & Add Custom -->
+    <section class="toolbar">
+      <div class="toolbar-row">
+        <input id="searchInput" class="search-input" type="search" placeholder="ابحث باسم الموب (عربي/إنكليزي) أو مفتاح الحدث مثل mob.cow.say..." />
+        <button type="button" class="btn btn-cyan-soft" id="openCustomMobBtn">
+          <span>➕</span>
+          <span>إضافة موب أو صوت مخصص</span>
+        </button>
+      </div>
+      <div class="chips-scroll" id="categoryChips"></div>
+    </section>
+
+    <div class="catalog-meta">
+      <span id="catalogCounter">79 كائن / موب</span>
+      <span style="color:var(--dim)">اضغط على أي موب لفتح استوديو التسجيل الكامل</span>
+    </div>
+
+    <!-- Mobs Grid -->
+    <section id="mobsGrid" class="mobs-grid"></section>
+    <div id="emptyState" class="empty-state">
+      <div style="font-size:36px;margin-bottom:6px">🔍</div>
+      <div style="font-weight:800;color:#fff">لا توجد نتائج مطابقة للبحث أو الفلتر</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:4px">جرّب مسح نص البحث أو اختيار تبويب «الكل».</div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div>صانع مود أصوات الموبز لماينكرافت بيدروك — <strong>Sormo</strong> • يعمل 100% محلياً بدون سيرفر</div>
+      <button type="button" class="btn btn-danger-soft btn-sm" id="openClearAllBtn">🗑️ مسح كل التسجيلات</button>
+    </footer>
+  </main>
+
+  <!-- 1) Recording Studio Modal -->
+  <div id="studioModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:11px;min-width:0">
+          <div id="studioAvatar" class="mob-avatar" style="width:52px;height:52px;font-size:28px"></div>
+          <div>
+            <h2 id="studioTitleAr" style="font-size:18px;font-weight:800;color:#fff"></h2>
+            <div id="studioTitleEn" class="mono" style="font-size:12px;color:var(--muted);text-align:right"></div>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="closeStudioBtn">✕</button>
+      </div>
+      <div id="studioNoteBox" class="box" style="display:none;background:var(--amber-soft);border-color:rgba(245,158,11,0.45);color:#fde68a;font-size:12.5px"></div>
+      <div id="studioSlots"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+        <button type="button" class="btn btn-surface btn-sm" id="addSlotToMobBtn">➕ إضافة حدث صوتي لهذا الموب</button>
+        <button type="button" class="btn btn-danger-soft btn-sm" id="deleteCustomMobBtn" style="display:none">🗑️ حذف هذا الموب المخصص</button>
+      </div>
+      <!-- Inline Add Slot Form -->
+      <div id="addSlotForm" class="box" style="display:none">
+        <div style="font-size:13px;font-weight:800;color:#fff">إضافة حدث صوتي جديد لهذا الموب</div>
+        <div class="grid-2">
+          <div class="field"><label>اسم الصوت بالعربي</label><input id="newSlotLabel" class="input" placeholder="مثال: صوت الضحك" /></div>
+          <div class="field"><label>مفتاح الحدث (Bedrock)</label><input id="newSlotEvent" class="input mono" placeholder="mob.example.laugh" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>المدة الأصلية التقريبية (ث)</label><input id="newSlotDur" class="input" type="number" step="0.1" min="0.2" max="30" value="1.2" /></div>
+          <div class="field"><label>الفئة</label><select id="newSlotCat" class="select"><option value="neutral">neutral</option><option value="hostile">hostile</option><option value="player">player</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button type="button" class="btn btn-emerald btn-sm" id="saveNewSlotBtn">حفظ الحدث</button>
+          <button type="button" class="btn btn-surface btn-sm" id="cancelNewSlotBtn">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2) Custom Mob Adder Modal -->
+  <div id="customMobModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal sm">
+      <div class="modal-head">
+        <h2 style="font-size:17px;font-weight:800;color:#fff">➕ إضافة موب أو حدث صوتي مخصص</h2>
+        <button type="button" class="modal-close" id="closeCustomMobBtn">✕</button>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>الاسم بالعربي</label><input id="cmAr" class="input" placeholder="مثال: وحش التحديث الجديد" /></div>
+        <div class="field"><label>الاسم بالإنكليزي</label><input id="cmEn" class="input mono" placeholder="New Mob" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>إيموجي</label><input id="cmEmoji" class="input" value="✨" maxlength="4" /></div>
+        <div class="field"><label>الفئة الصوتية</label><select id="cmSoundCat" class="select"><option value="neutral">neutral</option><option value="hostile">hostile</option><option value="player">player</option></select></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>مفتاح الحدث (Bedrock Event)</label><input id="cmEvent" class="input mono" placeholder="mob.example.say" /></div>
+        <div class="field"><label>المدة الأصلية التقريبية (ث)</label><input id="cmDur" class="input" type="number" step="0.1" min="0.2" max="30" value="1.5" /></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button type="button" class="btn btn-emerald" style="flex:1" id="saveCustomMobBtn">إضافة للقائمة</button>
+        <button type="button" class="btn btn-surface" id="cancelCustomMobBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3) Microphone Consent & Settings Modal -->
+  <div id="micModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal sm">
+      <div class="modal-head">
+        <div>
+          <h2 style="font-size:17px;font-weight:800;color:#fff">🎙️ الموافقة وإعدادات الميكروفون</h2>
+          <div id="micStateText" style="font-size:12px;color:var(--muted);margin-top:2px">الحالة: قيد الانتظار</div>
+        </div>
+        <button type="button" class="modal-close" id="closeMicBtn">✕</button>
+      </div>
+
+      <div class="box" style="border-color:rgba(46,204,113,0.45)">
+        <label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;font-weight:700;cursor:pointer">
+          <input id="micConsentCheck" type="checkbox" style="width:20px;height:20px;margin-top:2px;accent-color:var(--emerald)" />
+          <span>أوافق على استخدام الميكروفون لتسجيل الأصوات محلياً داخل متصفحي فقط؛ لا تُرفع تسجيلاتي إلى أي سيرفر.</span>
+        </label>
+      </div>
+
+      <div class="box">
+        <div class="field" style="margin-top:0">
+          <label for="micDeviceSelect">جهاز الميكروفون</label>
+          <select id="micDeviceSelect" class="select"><option value="">الميكروفون الافتراضي</option></select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:10px;cursor:pointer"><input id="optNoise" type="checkbox" checked style="accent-color:var(--emerald)" /> تقليل الضوضاء (<span class="mono">noiseSuppression</span>)</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:7px;cursor:pointer"><input id="optEcho" type="checkbox" checked style="accent-color:var(--emerald)" /> إلغاء الصدى (<span class="mono">echoCancellation</span>)</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:7px;cursor:pointer"><input id="optGain" type="checkbox" checked style="accent-color:var(--emerald)" /> موازنة الصوت التلقائي (<span class="mono">autoGainControl</span>)</label>
+      </div>
+
+      <div class="box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-size:12.5px;font-weight:700">اختبار الميكروفون المباشر</span>
+          <button type="button" class="btn btn-surface btn-sm" id="testMicBtn">🔊 بدء الاختبار</button>
+        </div>
+        <div class="meter-bar"><div id="micMeterFill" class="meter-fill"></div></div>
+      </div>
+
+      <div id="micErrorBox" class="box" style="display:none;background:var(--red-soft);border-color:rgba(239,68,68,0.45);color:#fecaca;font-size:12px"></div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+        <button type="button" class="btn btn-emerald" id="allowMicBtn" disabled>✅ السماح وتفعيل الميكروفون</button>
+        <button type="button" class="btn btn-surface" id="skipMicBtn">المتابعة بدون ميكروفون (رفع ملفات فقط)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4) Export Modal -->
+  <div id="exportModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 style="font-size:18px;font-weight:800;color:#fff">📦 تصدير حزمة مود ماينكرافت بيدروك</h2>
+          <div id="exportSummaryText" style="font-size:12px;color:var(--muted)">0 صوت مسجّل</div>
+        </div>
+        <button type="button" class="modal-close" id="closeExportBtn">✕</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label>اسم المود</label><input id="packNameInput" class="input" value="مود أصواتي - Sormo" /></div>
+        <div class="field"><label>وصف المود</label><input id="packDescInput" class="input" value="أصوات موبز مخصصة مسجلة بصوتي" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>جودة التصدير (WAV PCM 16-bit Mono)</label>
+          <select id="sampleRateSelect" class="select">
+            <option value="22050">22050Hz — متوازن (موصى به)</option>
+            <option value="16000">16000Hz — حجم أصغر للحزم الكبيرة</option>
+          </select>
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;min-height:44px;cursor:pointer;margin:0">
+            <input id="normalizeCheck" type="checkbox" style="width:18px;height:18px;accent-color:var(--emerald)" />
+            موازنة علو الصوت تلقائياً (Peak Normalize)
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px" class="box">
+        <canvas id="packIconCanvas" width="128" height="128" style="width:56px;height:56px;border-radius:8px;border:1px solid var(--border-strong);image-rendering:pixelated;flex-shrink:0"></canvas>
+        <div style="font-size:12px;color:var(--muted)">أيقونة <span class="mono">pack_icon.png</span> (128×128) تُولّد تلقائياً وتُدمج داخل الحزمة.</div>
+      </div>
+
+      <!-- Progress bar during build -->
+      <div id="exportProgWrap" class="box" style="display:none">
+        <div id="exportProgLabel" style="font-size:12px;font-weight:700;margin-bottom:6px">جاري تجهيز الملفات...</div>
+        <div class="meter-bar"><div id="exportProgFill" class="meter-fill" style="background:var(--emerald)"></div></div>
+      </div>
+
+      <!-- Previews -->
+      <div class="box">
+        <div class="tabs" id="exportTabs">
+          <button type="button" class="tab-btn active" data-tab="tree">شجرة الملفات</button>
+          <button type="button" class="tab-btn" data-tab="manifest">manifest.json</button>
+          <button type="button" class="tab-btn" data-tab="sounds">sound_definitions.json</button>
+        </div>
+        <pre id="exportPreview" class="code-box"></pre>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+        <button type="button" class="btn btn-emerald" id="dlMcpackBtn">🎮 تحميل بصيغة .mcpack (تثبيت مباشر)</button>
+        <button type="button" class="btn btn-surface" id="dlZipBtn">🗜️ تحميل بصيغة .zip (آمن للهواتف — أعد تسميته عبر ZArchiver)</button>
+      </div>
+      <div class="box" style="font-size:11.5px;color:var(--muted);line-height:1.6">
+        ملاحظة صادقة: إذا كنت تشغّل الصفحة داخل إطار معاينة مدمج (iframe)، فقد يمنع المتصفح تنزيل الملفات. افتح الصفحة مباشرة عبر Chrome على GitHub Pages أو Netlify لضمان التحميل الفعلي.
+      </div>
+    </div>
+  </div>
+
+  <!-- 5) Clear All Confirm Modal -->
+  <div id="confirmModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal sm" style="text-align:center">
+      <div style="font-size:34px;margin-bottom:6px">🗑️</div>
+      <h3 style="font-size:17px;font-weight:800;color:#fff">مسح كل التسجيلات؟</h3>
+      <p style="font-size:13px;color:var(--muted);margin-top:6px">سيتم حذف جميع الأصوات المسجلة من الذاكرة والتخزين المحلي. لا يمكن التراجع.</p>
+      <div class="grid-2" style="margin-top:14px">
+        <button type="button" class="btn btn-danger" id="confirmClearYes">نعم، امسح الكل</button>
+        <button type="button" class="btn btn-surface" id="confirmClearNo">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================================
+       1) الفئات + كتالوج الموبز الكامل (79 كائن / موب)
+       ========================================================================= */
+    const CATEGORIES = [
+      { id: "all", label: "الكل" },
+      { id: "recorded", label: "المسجّلة فقط" },
+      { id: "farm", label: "حيوانات المزرعة" },
+      { id: "wild", label: "البرية والغابات" },
+      { id: "aquatic", label: "المائية والبرمائية" },
+      { id: "hostile", label: "الوحوش (العالم العادي)" },
+      { id: "nether", label: "وحوش النذر" },
+      { id: "end_boss", label: "الإند والزعماء" },
+      { id: "villager_player", label: "القرويون والمساعدون واللاعب" },
+      { id: "custom", label: "المخصصة" }
+    ];
+
+    const s = (key, label, category, dur, note = "") => ({
+      id: key.replace(/[^a-zA-Z0-9]/g, "_"),
+      key, label, category, dur, note
+    });
+
+    const BASE_MOBS = [
+      // === farm (14) ===
+      { id: "cow", ar: "بقرة", en: "Cow", emoji: "🐄", cat: "farm", color: "#8d6e63", slots: [
+        s("mob.cow.say", "صوت البقرة (موو)", "neutral", 1.6),
+        s("mob.cow.hurt", "تألم البقرة", "neutral", 0.7),
+        s("mob.cow.milk", "حلب البقرة", "neutral", 2.0),
+        s("mob.cow.step", "خطوات البقرة", "neutral", 0.3)
+      ]},
+      { id: "mooshroom", ar: "بقرة الفطر", en: "Mooshroom", emoji: "🍄", cat: "farm", color: "#c0392b", aliasOf: "cow", aliasNote: "يشارك صوته مع البقرة (Cow) في ماينكرافت بيدروك؛ أي تعديل هنا يغيّر صوت البقرة وبقرة الفطر معاً.", slots: [] },
+      { id: "sheep", ar: "خروف", en: "Sheep", emoji: "🐑", cat: "farm", color: "#cbd5e1", slots: [
+        s("mob.sheep.say", "ثغاء الخروف", "neutral", 1.2),
+        s("mob.sheep.shear", "جز صوف الخروف", "neutral", 0.8),
+        s("mob.sheep.step", "خطوات الخروف", "neutral", 0.3)
+      ]},
+      { id: "pig", ar: "خنزير", en: "Pig", emoji: "🐷", cat: "farm", color: "#f472b6", slots: [
+        s("mob.pig.say", "صوت الخنزير", "neutral", 1.1),
+        s("mob.pig.death", "موت الخنزير", "neutral", 1.0),
+        s("mob.pig.boost", "تسريع الخنزير", "neutral", 0.6),
+        s("mob.pig.step", "خطوات الخنزير", "neutral", 0.3)
+      ]},
+      { id: "chicken", ar: "دجاجة", en: "Chicken", emoji: "🐔", cat: "farm", color: "#fef08a", slots: [
+        s("mob.chicken.say", "بقبقة الدجاجة", "neutral", 0.9),
+        s("mob.chicken.hurt", "تألم الدجاجة", "neutral", 0.5),
+        s("mob.chicken.plop", "وضع البيضة", "neutral", 0.4)
+      ]},
+      { id: "horse", ar: "حصان", en: "Horse", emoji: "🐴", cat: "farm", color: "#b45309", slots: [
+        s("mob.horse.idle", "صهيل الحصان", "neutral", 1.5),
+        s("mob.horse.hit", "تألم الحصان", "neutral", 0.6),
+        s("mob.horse.death", "موت الحصان", "neutral", 1.3),
+        s("mob.horse.angry", "غضب الحصان", "neutral", 1.4),
+        s("mob.horse.jump", "قفز الحصان", "neutral", 0.5)
+      ]},
+      { id: "donkey", ar: "حمار", en: "Donkey", emoji: "🫏", cat: "farm", color: "#64748b", slots: [
+        s("mob.horse.donkey.idle", "نهيق الحمار", "neutral", 2.0),
+        s("mob.horse.donkey.hit", "تألم الحمار", "neutral", 0.7),
+        s("mob.horse.donkey.death", "موت الحمار", "neutral", 1.4),
+        s("mob.horse.donkey.angry", "غضب الحمار", "neutral", 1.8)
+      ]},
+      { id: "mule", ar: "بغل", en: "Mule", emoji: "🐴", cat: "farm", color: "#57534e", aliasOf: "donkey", aliasNote: "يشارك صوته مع الحمار (Donkey) في ماينكرافت بيدروك.", slots: [] },
+      { id: "skeleton_horse", ar: "حصان الهيكل العظمي", en: "Skeleton Horse", emoji: "🦴", cat: "farm", color: "#e2e8f0", slots: [
+        s("mob.horse.skeleton.idle", "صوت حصان الهيكل", "neutral", 1.5),
+        s("mob.horse.skeleton.hit", "تألم حصان الهيكل", "neutral", 0.6),
+        s("mob.horse.skeleton.death", "موت حصان الهيكل", "neutral", 1.2)
+      ]},
+      { id: "zombie_horse", ar: "حصان الزومبي", en: "Zombie Horse", emoji: "🧟", cat: "farm", color: "#4d7c0f", slots: [
+        s("mob.horse.zombie.idle", "صوت حصان الزومبي", "neutral", 1.5),
+        s("mob.horse.zombie.hit", "تألم حصان الزومبي", "neutral", 0.6),
+        s("mob.horse.zombie.death", "موت حصان الزومبي", "neutral", 1.2)
+      ]},
+      { id: "llama", ar: "لاما", en: "Llama", emoji: "🦙", cat: "farm", color: "#f59e0b", slots: [
+        s("mob.llama.idle", "صوت اللاما", "neutral", 1.5),
+        s("mob.llama.hurt", "تألم اللاما", "neutral", 0.7),
+        s("mob.llama.death", "موت اللاما", "neutral", 1.2),
+        s("mob.llama.angry", "غضب اللاما", "neutral", 1.3),
+        s("mob.llama.spit", "بصق اللاما", "neutral", 0.7)
+      ]},
+      { id: "trader_llama", ar: "لاما التاجر", en: "Trader Llama", emoji: "🦙", cat: "farm", color: "#3b82f6", aliasOf: "llama", aliasNote: "يشارك صوته مع اللاما (Llama) في ماينكرافت بيدروك.", slots: [] },
+      { id: "camel", ar: "جمل", en: "Camel", emoji: "🐪", cat: "farm", color: "#d97706", slots: [
+        s("mob.camel.ambient", "صوت الجمل", "neutral", 1.8),
+        s("mob.camel.hurt", "تألم الجمل", "neutral", 0.8),
+        s("mob.camel.death", "موت الجمل", "neutral", 1.5),
+        s("mob.camel.sit", "جلوس الجمل", "neutral", 1.1),
+        s("mob.camel.stand", "وقوف الجمل", "neutral", 1.1)
+      ]},
+      { id: "rabbit", ar: "أرنب", en: "Rabbit", emoji: "🐇", cat: "farm", color: "#f8fafc", slots: [
+        s("mob.rabbit.idle", "صوت الأرنب", "neutral", 0.5),
+        s("mob.rabbit.hurt", "تألم الأرنب", "neutral", 0.4),
+        s("mob.rabbit.death", "موت الأرنب", "neutral", 0.6),
+        s("mob.rabbit.hop", "قفز الأرنب", "neutral", 0.2)
+      ]},
+
+      // === wild (13) ===
+      { id: "wolf", ar: "ذئب", en: "Wolf", emoji: "🐺", cat: "wild", color: "#94a3b8", slots: [
+        s("mob.wolf.bark", "نباح الذئب", "neutral", 0.7),
+        s("mob.wolf.growl", "زمجرة الذئب", "neutral", 1.4),
+        s("mob.wolf.whine", "أنين الذئب", "neutral", 1.1),
+        s("mob.wolf.panting", "لهث الذئب", "neutral", 1.0),
+        s("mob.wolf.hurt", "تألم الذئب", "neutral", 0.5),
+        s("mob.wolf.death", "موت الذئب", "neutral", 1.0),
+        s("mob.wolf.shake", "نفض الماء", "neutral", 1.2)
+      ]},
+      { id: "cat", ar: "قطة", en: "Cat", emoji: "🐱", cat: "wild", color: "#fb923c", slots: [
+        s("mob.cat.meow", "مواء القطة", "neutral", 0.9),
+        s("mob.cat.purr", "خرخرة القطة", "neutral", 2.0),
+        s("mob.cat.purreow", "مواء ناعم", "neutral", 1.1),
+        s("mob.cat.hiss", "فحيح القطة", "neutral", 1.0),
+        s("mob.cat.hit", "تألم القطة", "neutral", 0.6),
+        s("mob.cat.beg", "استجداء القطة", "neutral", 0.8)
+      ]},
+      { id: "ocelot", ar: "أوسلوت", en: "Ocelot", emoji: "🐆", cat: "wild", color: "#eab308", slots: [
+        s("mob.ocelot.idle", "صوت الأوسلوت", "neutral", 0.9),
+        s("mob.ocelot.death", "موت الأوسلوت", "neutral", 0.8)
+      ]},
+      { id: "parrot", ar: "ببغاء", en: "Parrot", emoji: "🦜", cat: "wild", color: "#ef4444", slots: [
+        s("mob.parrot.idle", "صوت الببغاء", "neutral", 1.0),
+        s("mob.parrot.hurt", "تألم الببغاء", "neutral", 0.5),
+        s("mob.parrot.death", "موت الببغاء", "neutral", 0.8),
+        s("mob.parrot.fly", "رفرفة الببغاء", "neutral", 0.4)
+      ]},
+      { id: "fox", ar: "ثعلب", en: "Fox", emoji: "🦊", cat: "wild", color: "#ea580c", slots: [
+        s("mob.fox.ambient", "صوت الثعلب", "neutral", 0.9),
+        s("mob.fox.aggro", "غضب الثعلب", "neutral", 1.0),
+        s("mob.fox.screech", "صراخ الثعلب", "neutral", 1.3),
+        s("mob.fox.hurt", "تألم الثعلب", "neutral", 0.5),
+        s("mob.fox.death", "موت الثعلب", "neutral", 0.9),
+        s("mob.fox.sleep", "شخير الثعلب", "neutral", 1.6),
+        s("mob.fox.sniff", "شم الثعلب", "neutral", 0.7)
+      ]},
+      { id: "goat", ar: "ماعز", en: "Goat", emoji: "🐐", cat: "wild", color: "#e2e8f0", slots: [
+        s("mob.goat.ambient", "صوت الماعز", "neutral", 1.1),
+        s("mob.goat.screamer.ambient", "صراخ الماعز", "neutral", 2.2),
+        s("mob.goat.hurt", "تألم الماعز", "neutral", 0.6),
+        s("mob.goat.death", "موت الماعز", "neutral", 1.0),
+        s("mob.goat.prepare_ram", "استعداد للنطح", "neutral", 1.1),
+        s("mob.goat.ram_impact", "صوت النطحة", "neutral", 0.6)
+      ]},
+      { id: "panda", ar: "باندا", en: "Panda", emoji: "🐼", cat: "wild", color: "#f1f5f9", slots: [
+        s("mob.panda.idle", "صوت الباندا", "neutral", 1.5),
+        s("mob.panda.idle.aggressive", "باندا غاضبة", "neutral", 1.3),
+        s("mob.panda.idle.worried", "باندا قلقة", "neutral", 1.3),
+        s("mob.panda.sneeze", "عطسة الباندا", "neutral", 1.0),
+        s("mob.panda.eat", "أكل البامبو", "neutral", 0.9),
+        s("mob.panda.hurt", "تألم الباندا", "neutral", 0.6),
+        s("mob.panda.death", "موت الباندا", "neutral", 1.2)
+      ]},
+      { id: "polar_bear", ar: "دب قطبي", en: "Polar Bear", emoji: "🐻‍❄️", cat: "wild", color: "#bae6fd", slots: [
+        s("mob.polarbear.idle", "صوت الدب القطبي", "neutral", 1.6),
+        s("mob.polarbear.warning", "تحذير الدب القطبي", "neutral", 1.8),
+        s("mob.polarbear.hurt", "تألم الدب القطبي", "neutral", 0.8),
+        s("mob.polarbear.death", "موت الدب القطبي", "neutral", 1.5)
+      ]},
+      { id: "armadillo", ar: "مدرّع", en: "Armadillo", emoji: "🦔", cat: "wild", color: "#a87964", slots: [
+        s("mob.armadillo.ambient", "صوت المدرّع", "neutral", 0.8),
+        s("mob.armadillo.hurt", "تألم المدرّع", "neutral", 0.5),
+        s("mob.armadillo.death", "موت المدرّع", "neutral", 0.8),
+        s("mob.armadillo.roll", "تكوّر المدرّع", "neutral", 0.7),
+        s("mob.armadillo.unroll_finish", "فك التكوّر", "neutral", 0.6)
+      ]},
+      { id: "sniffer", ar: "سنيفر", en: "Sniffer", emoji: "🦕", cat: "wild", color: "#14b8a6", slots: [
+        s("mob.sniffer.idle", "صوت السنيفر", "neutral", 2.2),
+        s("mob.sniffer.sniffing", "شم السنيفر", "neutral", 2.0),
+        s("mob.sniffer.happy", "سعادة السنيفر", "neutral", 1.6),
+        s("mob.sniffer.hurt", "تألم السنيفر", "neutral", 0.9),
+        s("mob.sniffer.death", "موت السنيفر", "neutral", 1.8)
+      ]},
+      { id: "bee", ar: "نحلة", en: "Bee", emoji: "🐝", cat: "wild", color: "#facc15", slots: [
+        s("mob.bee.loop", "طنين النحلة", "neutral", 2.0),
+        s("mob.bee.aggressive", "نحلة غاضبة", "neutral", 1.8),
+        s("mob.bee.sting", "لسعة النحلة", "neutral", 0.5),
+        s("mob.bee.hurt", "تألم النحلة", "neutral", 0.5),
+        s("mob.bee.death", "موت النحلة", "neutral", 0.8)
+      ]},
+      { id: "bat", ar: "خفاش", en: "Bat", emoji: "🦇", cat: "wild", color: "#475569", slots: [
+        s("mob.bat.idle", "صوت الخفاش", "neutral", 0.6),
+        s("mob.bat.hurt", "تألم الخفاش", "neutral", 0.4),
+        s("mob.bat.death", "موت الخفاش", "neutral", 0.6),
+        s("mob.bat.takeoff", "طيران الخفاش", "neutral", 0.5)
+      ]},
+      { id: "allay", ar: "آلي", en: "Allay", emoji: "🧚", cat: "wild", color: "#38bdf8", slots: [
+        s("mob.allay.idle", "صوت الآلي", "neutral", 1.5),
+        s("mob.allay.idle_holding", "آلي يحمل غرضاً", "neutral", 1.5),
+        s("mob.allay.hurt", "تألم الآلي", "neutral", 0.6),
+        s("mob.allay.death", "موت الآلي", "neutral", 1.0)
+      ]},
+
+      // === aquatic (10) ===
+      { id: "frog", ar: "ضفدع", en: "Frog", emoji: "🐸", cat: "aquatic", color: "#22c55e", slots: [
+        s("mob.frog.ambient", "نقيق الضفدع", "neutral", 0.9),
+        s("mob.frog.hurt", "تألم الضفدع", "neutral", 0.5),
+        s("mob.frog.death", "موت الضفدع", "neutral", 0.8),
+        s("mob.frog.eat", "أكل الضفدع", "neutral", 0.5),
+        s("mob.frog.jump_to_block", "قفز الضفدع", "neutral", 0.4)
+      ]},
+      { id: "tadpole", ar: "أبو ذنيبة", en: "Tadpole", emoji: "🪱", cat: "aquatic", color: "#78350f", slots: [
+        s("mob.tadpole.hurt", "تألم أبو ذنيبة", "neutral", 0.4),
+        s("mob.tadpole.death", "موت أبو ذنيبة", "neutral", 0.5),
+        s("mob.tadpole.convert_to_frog", "تحول إلى ضفدع", "neutral", 0.8)
+      ]},
+      { id: "turtle", ar: "سلحفاة", en: "Turtle", emoji: "🐢", cat: "aquatic", color: "#15803d", slots: [
+        s("mob.turtle.ambient", "صوت السلحفاة", "neutral", 1.3),
+        s("mob.turtle.hurt", "تألم السلحفاة", "neutral", 0.7),
+        s("mob.turtle.death", "موت السلحفاة", "neutral", 1.2)
+      ]},
+      { id: "axolotl", ar: "أكسولوتل", en: "Axolotl", emoji: "🦎", cat: "aquatic", color: "#f472b6", slots: [
+        s("mob.axolotl.idle", "صوت الأكسولوتل", "neutral", 0.8),
+        s("mob.axolotl.idle_water", "صوته بالماء", "neutral", 0.9),
+        s("mob.axolotl.hurt", "تألم الأكسولوتل", "neutral", 0.5),
+        s("mob.axolotl.death", "موت الأكسولوتل", "neutral", 0.8),
+        s("mob.axolotl.splash", "طرطشة الماء", "neutral", 0.7)
+      ]},
+      { id: "dolphin", ar: "دلفين", en: "Dolphin", emoji: "🐬", cat: "aquatic", color: "#38bdf8", slots: [
+        s("mob.dolphin.idle", "صوت الدلفين", "neutral", 1.2),
+        s("mob.dolphin.idle_water", "صوته تحت الماء", "neutral", 1.1),
+        s("mob.dolphin.play", "لعب الدلفين", "neutral", 1.0),
+        s("mob.dolphin.attack", "هجوم الدلفين", "neutral", 0.7),
+        s("mob.dolphin.hurt", "تألم الدلفين", "neutral", 0.6),
+        s("mob.dolphin.death", "موت الدلفين", "neutral", 1.2)
+      ]},
+      { id: "squid", ar: "حبار", en: "Squid", emoji: "🦑", cat: "aquatic", color: "#1e3a8a", slots: [
+        s("mob.squid.ambient", "صوت الحبار", "neutral", 1.4),
+        s("mob.squid.hurt", "تألم الحبار", "neutral", 0.6),
+        s("mob.squid.death", "موت الحبار", "neutral", 1.0),
+        s("mob.squid.ink_squirt", "رش الحبر", "neutral", 0.7)
+      ]},
+      { id: "glow_squid", ar: "حبار مضيء", en: "Glow Squid", emoji: "🪼", cat: "aquatic", color: "#2dd4bf", slots: [
+        s("mob.glow_squid.ambient", "صوت الحبار المضيء", "neutral", 1.5),
+        s("mob.glow_squid.hurt", "تألم الحبار المضيء", "neutral", 0.6),
+        s("mob.glow_squid.death", "موت الحبار المضيء", "neutral", 1.0),
+        s("mob.glow_squid.ink_squirt", "رش الحبر المضيء", "neutral", 0.7)
+      ]},
+      { id: "fish", ar: "الأسماك", en: "Cod / Salmon / Pufferfish / Tropical", emoji: "🐟", cat: "aquatic", color: "#60a5fa", slots: [
+        s("mob.fish.flop", "تخبّط السمك", "neutral", 0.4),
+        s("mob.fish.hurt", "تألم السمك", "neutral", 0.4)
+      ]},
+      { id: "guardian", ar: "حارس المعبد", en: "Guardian", emoji: "🐡", cat: "aquatic", color: "#0d9488", slots: [
+        s("mob.guardian.ambient", "صوت الحارس", "hostile", 1.6),
+        s("mob.guardian.land_idle", "على اليابسة", "hostile", 1.2),
+        s("mob.guardian.attack_loop", "ليزر الهجوم", "hostile", 2.5),
+        s("mob.guardian.hit", "تألم الحارس", "hostile", 0.6),
+        s("mob.guardian.death", "موت الحارس", "hostile", 1.5)
+      ]},
+      { id: "elder_guardian", ar: "الحارس الأكبر", en: "Elder Guardian", emoji: "👁️‍🗨️", cat: "aquatic", color: "#94a3b8", slots: [
+        s("mob.elderguardian.idle", "صوت الحارس الأكبر", "hostile", 2.2),
+        s("mob.elderguardian.curse", "لعنة الحارس الأكبر", "hostile", 3.0),
+        s("mob.elderguardian.hit", "تألم الحارس الأكبر", "hostile", 0.8),
+        s("mob.elderguardian.death", "موت الحارس الأكبر", "hostile", 2.0)
+      ]},
+
+      // === hostile (24) ===
+      { id: "zombie", ar: "زومبي", en: "Zombie", emoji: "🧟", cat: "hostile", color: "#4d7c0f", slots: [
+        s("mob.zombie.say", "أنين الزومبي", "hostile", 1.5),
+        s("mob.zombie.hurt", "تألم الزومبي", "hostile", 0.6),
+        s("mob.zombie.death", "موت الزومبي", "hostile", 1.3)
+      ]},
+      { id: "husk", ar: "هاسك", en: "Husk", emoji: "🏜️", cat: "hostile", color: "#a16207", slots: [
+        s("mob.husk.ambient", "صوت الهاسك", "hostile", 1.6),
+        s("mob.husk.hurt", "تألم الهاسك", "hostile", 0.6),
+        s("mob.husk.death", "موت الهاسك", "hostile", 1.3)
+      ]},
+      { id: "drowned", ar: "غريق", en: "Drowned", emoji: "🌊", cat: "hostile", color: "#0f766e", slots: [
+        s("mob.drowned.say", "صوت الغريق", "hostile", 1.6),
+        s("mob.drowned.say_water", "صوت الغريق بالماء", "hostile", 1.6),
+        s("mob.drowned.hurt", "تألم الغريق", "hostile", 0.7),
+        s("mob.drowned.death", "موت الغريق", "hostile", 1.4)
+      ]},
+      { id: "zombie_villager", ar: "قروي زومبي", en: "Zombie Villager", emoji: "🧟‍♂️", cat: "hostile", color: "#65a30d", slots: [
+        s("mob.zombie_villager.say", "صوت قروي الزومبي", "hostile", 1.7),
+        s("mob.zombie_villager.hurt", "تألم قروي الزومبي", "hostile", 0.7),
+        s("mob.zombie_villager.death", "موت قروي الزومبي", "hostile", 1.4)
+      ]},
+      { id: "skeleton", ar: "سكيليتون", en: "Skeleton", emoji: "💀", cat: "hostile", color: "#cbd5e1", slots: [
+        s("mob.skeleton.say", "قرقعة السكيليتون", "hostile", 1.2),
+        s("mob.skeleton.hurt", "تألم السكيليتون", "hostile", 0.6),
+        s("mob.skeleton.death", "موت السكيليتون", "hostile", 1.0)
+      ]},
+      { id: "stray", ar: "ستراي", en: "Stray", emoji: "🥶", cat: "hostile", color: "#67e8f9", slots: [
+        s("mob.stray.ambient", "صوت الستراي", "hostile", 1.3),
+        s("mob.stray.hurt", "تألم الستراي", "hostile", 0.6),
+        s("mob.stray.death", "موت الستراي", "hostile", 1.1)
+      ]},
+      { id: "bogged", ar: "بوغد", en: "Bogged", emoji: "🌿", cat: "hostile", color: "#3f6212", slots: [
+        s("mob.bogged.ambient", "صوت البوغد", "hostile", 1.4),
+        s("mob.bogged.hurt", "تألم البوغد", "hostile", 0.6),
+        s("mob.bogged.death", "موت البوغد", "hostile", 1.1)
+      ]},
+      { id: "wither_skeleton", ar: "ويذر سكيليتون", en: "Wither Skeleton", emoji: "☠️", cat: "hostile", color: "#1e293b", aliasOf: "skeleton", aliasNote: "يشارك صوته مع السكيليتون (Skeleton) في ماينكرافت بيدروك.", slots: [] },
+      { id: "creeper", ar: "كريبر", en: "Creeper", emoji: "🧨", cat: "hostile", color: "#22c55e", slots: [
+        s("random.fuse", "فحيح/تشغيل الفتيل (تستطيع تعديل المدة إلى 6 ثوانٍ مثلاً)", "hostile", 1.5, "ملاحظة: يشارك الحدث random.fuse مع فتيل الـ TNT."),
+        s("mob.creeper.say", "ضرر الكريبر", "hostile", 0.7),
+        s("mob.creeper.death", "موت الكريبر", "hostile", 1.3),
+        s("random.explode", "صوت الانفجار", "hostile", 2.2, "ملاحظة: يشارك الحدث random.explode مع الانفجارات الأخرى.")
+      ]},
+      { id: "spider", ar: "عنكبوت", en: "Spider", emoji: "🕷️", cat: "hostile", color: "#334155", slots: [
+        s("mob.spider.say", "صوت العنكبوت", "hostile", 1.0),
+        s("mob.spider.death", "موت العنكبوت", "hostile", 0.9)
+      ]},
+      { id: "cave_spider", ar: "عنكبوت الكهف", en: "Cave Spider", emoji: "🕸️", cat: "hostile", color: "#0ea5e9", aliasOf: "spider", aliasNote: "يشارك صوته مع العنكبوت (Spider) في ماينكرافت بيدروك.", slots: [] },
+      { id: "enderman", ar: "إندرمان", en: "Enderman", emoji: "👁️", cat: "hostile", color: "#a855f7", slots: [
+        s("mob.endermen.idle", "همس الإندرمان", "hostile", 1.5),
+        s("mob.endermen.stare", "تحديق الإندرمان", "hostile", 4.0),
+        s("mob.endermen.scream", "صراخ الإندرمان", "hostile", 1.8),
+        s("mob.endermen.hit", "تألم الإندرمان", "hostile", 0.7),
+        s("mob.endermen.death", "موت الإندرمان", "hostile", 1.4),
+        s("mob.endermen.portal", "انتقال الإندرمان", "hostile", 0.9)
+      ]},
+      { id: "slime", ar: "سلايم", en: "Slime", emoji: "🟩", cat: "hostile", color: "#4ade80", slots: [
+        s("mob.slime.big", "سلايم كبير", "hostile", 0.5),
+        s("mob.slime.small", "سلايم صغير", "hostile", 0.4),
+        s("mob.slime.squish", "انضغاط السلايم", "hostile", 0.4),
+        s("mob.slime.hurt", "تألم السلايم", "hostile", 0.4),
+        s("mob.slime.death", "موت السلايم", "hostile", 0.6)
+      ]},
+      { id: "witch", ar: "ساحرة", en: "Witch", emoji: "🧙‍♀️", cat: "hostile", color: "#7e22ce", slots: [
+        s("mob.witch.ambient", "ضحكة الساحرة", "hostile", 1.4),
+        s("mob.witch.celebrate", "احتفال الساحرة", "hostile", 1.6),
+        s("mob.witch.drink", "شرب الجرعة", "hostile", 1.4),
+        s("mob.witch.hurt", "تألم الساحرة", "hostile", 0.6),
+        s("mob.witch.death", "موت الساحرة", "hostile", 1.2)
+      ]},
+      { id: "pillager", ar: "بيليجر", en: "Pillager", emoji: "🏹", cat: "hostile", color: "#64748b", slots: [
+        s("mob.pillager.idle", "صوت البيليجر", "hostile", 1.2),
+        s("mob.pillager.celebrate", "احتفال البيليجر", "hostile", 1.6),
+        s("mob.pillager.hurt", "تألم البيليجر", "hostile", 0.6),
+        s("mob.pillager.death", "موت البيليجر", "hostile", 1.2)
+      ]},
+      { id: "vindicator", ar: "فينديكيتور", en: "Vindicator", emoji: "🪓", cat: "hostile", color: "#475569", slots: [
+        s("mob.vindicator.idle", "صوت الفينديكيتور", "hostile", 1.2),
+        s("mob.vindicator.celebrate", "احتفال الفينديكيتور", "hostile", 1.6),
+        s("mob.vindicator.hurt", "تألم الفينديكيتور", "hostile", 0.6),
+        s("mob.vindicator.death", "موت الفينديكيتور", "hostile", 1.2)
+      ]},
+      { id: "evoker", ar: "إيفوكر", en: "Evoker", emoji: "🪄", cat: "hostile", color: "#d97706", slots: [
+        s("mob.evocation_illager.ambient", "صوت الإيفوكر", "hostile", 1.3),
+        s("mob.evocation_illager.prepare_attack", "تجهيز الهجوم", "hostile", 1.4),
+        s("mob.evocation_illager.prepare_summon", "استدعاء الفيكس", "hostile", 1.5),
+        s("mob.evocation_illager.prepare_wololo", "تعويذة وولولو", "hostile", 1.6),
+        s("mob.evocation_illager.hurt", "تألم الإيفوكر", "hostile", 0.6),
+        s("mob.evocation_illager.death", "موت الإيفوكر", "hostile", 1.3)
+      ]},
+      { id: "vex", ar: "فيكس", en: "Vex", emoji: "👻", cat: "hostile", color: "#93c5fd", slots: [
+        s("mob.vex.ambient", "صوت الفيكس", "hostile", 1.0),
+        s("mob.vex.charge", "هجوم الفيكس", "hostile", 1.1),
+        s("mob.vex.hurt", "تألم الفيكس", "hostile", 0.5),
+        s("mob.vex.death", "موت الفيكس", "hostile", 0.9)
+      ]},
+      { id: "ravager", ar: "رافاجر", en: "Ravager", emoji: "🦏", cat: "hostile", color: "#334155", slots: [
+        s("mob.ravager.ambient", "صوت الرافاجر", "hostile", 1.8),
+        s("mob.ravager.roar", "زئير الرافاجر", "hostile", 2.2),
+        s("mob.ravager.bite", "عضة الرافاجر", "hostile", 0.7),
+        s("mob.ravager.stun", "دوار الرافاجر", "hostile", 1.2),
+        s("mob.ravager.hurt", "تألم الرافاجر", "hostile", 0.8),
+        s("mob.ravager.death", "موت الرافاجر", "hostile", 1.8)
+      ]},
+      { id: "phantom", ar: "فانتوم", en: "Phantom", emoji: "🦅", cat: "hostile", color: "#1d4ed8", slots: [
+        s("mob.phantom.idle", "صوت الفانتوم", "hostile", 1.6),
+        s("mob.phantom.swoop", "انقضاض الفانتوم", "hostile", 1.2),
+        s("mob.phantom.bite", "عضة الفانتوم", "hostile", 0.6),
+        s("mob.phantom.hurt", "تألم الفانتوم", "hostile", 0.6),
+        s("mob.phantom.death", "موت الفانتوم", "hostile", 1.2)
+      ]},
+      { id: "silverfish", ar: "سمكة فضية", en: "Silverfish", emoji: "🐛", cat: "hostile", color: "#94a3b8", slots: [
+        s("mob.silverfish.say", "صوت السمكة الفضية", "hostile", 0.6),
+        s("mob.silverfish.hit", "تألم السمكة الفضية", "hostile", 0.4),
+        s("mob.silverfish.kill", "موت السمكة الفضية", "hostile", 0.7)
+      ]},
+      { id: "breeze", ar: "بريز", en: "Breeze", emoji: "🌪️", cat: "hostile", color: "#67e8f9", slots: [
+        s("mob.breeze.idle_air", "صوته بالهواء", "hostile", 1.3),
+        s("mob.breeze.idle_ground", "صوته على الأرض", "hostile", 1.3),
+        s("mob.breeze.charge", "شحن الهجمة", "hostile", 1.0),
+        s("mob.breeze.shoot", "إطلاق الريح", "hostile", 0.8),
+        s("mob.breeze.hurt", "تألم البريز", "hostile", 0.6),
+        s("mob.breeze.death", "موت البريز", "hostile", 1.2)
+      ]},
+      { id: "creaking", ar: "كريكنغ", en: "Creaking", emoji: "🌲", cat: "hostile", color: "#ea580c", note: "مخصص للإصدارات الحديثة التي تتضمن الكريكنغ.", slots: [
+        s("mob.creaking.ambient", "صوت الكريكنغ", "hostile", 1.6),
+        s("mob.creaking.attack", "هجوم الكريكنغ", "hostile", 0.8),
+        s("mob.creaking.death", "موت الكريكنغ", "hostile", 1.8),
+        s("mob.creaking.spawn", "ظهور الكريكنغ", "hostile", 1.4),
+        s("mob.creaking.step", "خطوات الكريكنغ", "hostile", 0.5)
+      ]},
+      { id: "warden", ar: "ووردن", en: "Warden", emoji: "👹", cat: "hostile", color: "#0284c7", slots: [
+        s("mob.warden.idle", "صوت الووردن", "hostile", 2.0),
+        s("mob.warden.angry", "غضب الووردن", "hostile", 2.2),
+        s("mob.warden.agitated", "توتر الووردن", "hostile", 2.0),
+        s("mob.warden.roar", "زئير الووردن", "hostile", 3.2),
+        s("mob.warden.sonic_charge", "شحن الموجة الصوتية", "hostile", 2.4),
+        s("mob.warden.sonic_boom", "انفجار الموجة الصوتية", "hostile", 2.6),
+        s("mob.warden.sniff", "شم الووردن", "hostile", 1.8),
+        s("mob.warden.heartbeat", "نبضات قلب الووردن", "hostile", 0.8),
+        s("mob.warden.hurt", "تألم الووردن", "hostile", 0.8),
+        s("mob.warden.death", "موت الووردن", "hostile", 2.8)
+      ]},
+
+      // === nether (9) ===
+      { id: "piglin", ar: "بيغلين", en: "Piglin", emoji: "🐗", cat: "nether", color: "#f59e0b", slots: [
+        s("mob.piglin.ambient", "صوت البيغلين", "hostile", 1.2),
+        s("mob.piglin.angry", "غضب البيغلين", "hostile", 1.4),
+        s("mob.piglin.admiring_item", "تأمل الذهب", "hostile", 1.3),
+        s("mob.piglin.celebrate", "احتفال البيغلين", "hostile", 1.8),
+        s("mob.piglin.retreat", "انسحاب البيغلين", "hostile", 1.2),
+        s("mob.piglin.hurt", "تألم البيغلين", "hostile", 0.6),
+        s("mob.piglin.death", "موت البيغلين", "hostile", 1.1)
+      ]},
+      { id: "piglin_brute", ar: "بيغلين غاضب", en: "Piglin Brute", emoji: "🪓", cat: "nether", color: "#b45309", slots: [
+        s("mob.piglin_brute.ambient", "صوت البيغلين الغاضب", "hostile", 1.4),
+        s("mob.piglin_brute.angry", "غضب", "hostile", 1.5),
+        s("mob.piglin_brute.hurt", "تألم", "hostile", 0.7),
+        s("mob.piglin_brute.death", "موت", "hostile", 1.2)
+      ]},
+      { id: "zpig", ar: "بيغلين زومبي", en: "Zombified Piglin", emoji: "🐷", cat: "nether", color: "#84cc16", slots: [
+        s("mob.zpig.zpig", "صوت البيغلين الزومبي", "hostile", 1.2),
+        s("mob.zpig.zpigangry", "غضب البيغلين الزومبي", "hostile", 1.5),
+        s("mob.zpig.zpighurt", "تألم", "hostile", 0.6),
+        s("mob.zpig.zpigdeath", "موت", "hostile", 1.1)
+      ]},
+      { id: "hoglin", ar: "هوغلين", en: "Hoglin", emoji: "🐗", cat: "nether", color: "#ea580c", slots: [
+        s("mob.hoglin.ambient", "صوت الهوغلين", "hostile", 1.4),
+        s("mob.hoglin.angry", "غضب الهوغلين", "hostile", 1.5),
+        s("mob.hoglin.attack", "هجوم الهوغلين", "hostile", 0.8),
+        s("mob.hoglin.hurt", "تألم الهوغلين", "hostile", 0.7),
+        s("mob.hoglin.death", "موت الهوغلين", "hostile", 1.3)
+      ]},
+      { id: "zoglin", ar: "زوغليـن", en: "Zoglin", emoji: "🧟", cat: "nether", color: "#a3e635", slots: [
+        s("mob.zoglin.idle", "صوت الزوغليـن", "hostile", 1.5),
+        s("mob.zoglin.angry", "غضب الزوغليـن", "hostile", 1.5),
+        s("mob.zoglin.attack", "هجوم الزوغليـن", "hostile", 0.8),
+        s("mob.zoglin.hurt", "تألم الزوغليـن", "hostile", 0.7),
+        s("mob.zoglin.death", "موت الزوغليـن", "hostile", 1.3)
+      ]},
+      { id: "strider", ar: "سترايدر", en: "Strider", emoji: "🔥", cat: "nether", color: "#dc2626", slots: [
+        s("mob.strider.idle", "صوت السترايدر", "neutral", 1.3),
+        s("mob.strider.happy", "سترايدر سعيد", "neutral", 1.3),
+        s("mob.strider.panic", "ذعر السترايدر", "neutral", 1.1),
+        s("mob.strider.hurt", "تألم السترايدر", "neutral", 0.6),
+        s("mob.strider.death", "موت السترايدر", "neutral", 1.2)
+      ]},
+      { id: "ghast", ar: "غاست", en: "Ghast", emoji: "😭", cat: "nether", color: "#f8fafc", slots: [
+        s("mob.ghast.moan", "أنين الغاست", "hostile", 2.2),
+        s("mob.ghast.scream", "صراخ الغاست", "hostile", 1.8),
+        s("mob.ghast.charge", "شحن الكرة النارية", "hostile", 1.0),
+        s("mob.ghast.fireball", "إطلاق الكرة النارية", "hostile", 1.2),
+        s("mob.ghast.affectionate_scream", "صراخ حنون", "hostile", 1.8),
+        s("mob.ghast.death", "موت الغاست", "hostile", 2.0)
+      ]},
+      { id: "blaze", ar: "بلايز", en: "Blaze", emoji: "💥", cat: "nether", color: "#f97316", slots: [
+        s("mob.blaze.breathe", "تنفس البلايز", "hostile", 1.8),
+        s("mob.blaze.shoot", "إطلاق النار", "hostile", 0.8),
+        s("mob.blaze.hit", "تألم البلايز", "hostile", 0.6),
+        s("mob.blaze.death", "موت البلايز", "hostile", 1.3)
+      ]},
+      { id: "magma_cube", ar: "مكعب الماغما", en: "Magma Cube", emoji: "🟥", cat: "nether", color: "#991b1b", slots: [
+        s("mob.magmacube.big", "ماغما كبير", "hostile", 0.6),
+        s("mob.magmacube.small", "ماغما صغير", "hostile", 0.4),
+        s("mob.magmacube.jump", "قفز الماغما", "hostile", 0.5)
+      ]},
+
+      // === end_boss (4) ===
+      { id: "endermite", ar: "إندرمايت", en: "Endermite", emoji: "🪲", cat: "end_boss", color: "#7e22ce", slots: [
+        s("mob.endermite.say", "صوت الإندرمايت", "hostile", 0.7),
+        s("mob.endermite.hit", "تألم الإندرمايت", "hostile", 0.4),
+        s("mob.endermite.kill", "موت الإندرمايت", "hostile", 0.6)
+      ]},
+      { id: "shulker", ar: "شالكر", en: "Shulker", emoji: "📦", cat: "end_boss", color: "#c084fc", slots: [
+        s("mob.shulker.ambient", "صوت الشالكر", "hostile", 1.1),
+        s("mob.shulker.open", "فتح الشالكر", "hostile", 0.6),
+        s("mob.shulker.close", "إغلاق الشالكر", "hostile", 0.6),
+        s("mob.shulker.shoot", "إطلاق القذيفة", "hostile", 0.7),
+        s("mob.shulker.bullet.hit", "إصابة القذيفة", "hostile", 0.5),
+        s("mob.shulker.hurt", "تألم الشالكر", "hostile", 0.6),
+        s("mob.shulker.death", "موت الشالكر", "hostile", 1.0)
+      ]},
+      { id: "ender_dragon", ar: "تنين الإند", en: "Ender Dragon", emoji: "🐉", cat: "end_boss", color: "#9333ea", slots: [
+        s("mob.enderdragon.growl", "زئير التنين", "hostile", 2.8),
+        s("mob.enderdragon.flap", "رفرفة الأجنحة", "hostile", 1.0),
+        s("mob.enderdragon.hit", "تألم التنين", "hostile", 0.9),
+        s("mob.enderdragon.death", "موت التنين", "hostile", 10.0)
+      ]},
+      { id: "wither", ar: "الويذر", en: "Wither", emoji: "💀", cat: "end_boss", color: "#0f172a", slots: [
+        s("mob.wither.ambient", "صوت الويذر", "hostile", 2.2),
+        s("mob.wither.spawn", "استدعاء الويذر", "hostile", 3.8),
+        s("mob.wither.shoot", "إطلاق الرأس", "hostile", 0.8),
+        s("mob.wither.break_block", "كسر البلوكات", "hostile", 1.0),
+        s("mob.wither.hurt", "تألم الويذر", "hostile", 0.8),
+        s("mob.wither.death", "موت الويذر", "hostile", 3.5)
+      ]},
+
+      // === villager_player (5) ===
+      { id: "villager", ar: "القروي", en: "Villager", emoji: "🧑‍🌾", cat: "villager_player", color: "#a16207", slots: [
+        s("mob.villager.idle", "همهمة القروي", "neutral", 1.1),
+        s("mob.villager.haggle", "تفاوض القروي", "neutral", 1.2),
+        s("mob.villager.yes", "موافقة القروي", "neutral", 0.9),
+        s("mob.villager.no", "رفض القروي", "neutral", 0.9),
+        s("mob.villager.hit", "تألم القروي", "neutral", 0.6),
+        s("mob.villager.death", "موت القروي", "neutral", 1.2)
+      ]},
+      { id: "wandering_trader", ar: "التاجر الجوال", en: "Wandering Trader", emoji: "🧳", cat: "villager_player", color: "#2563eb", slots: [
+        s("mob.wandering_trader.idle", "همهمة التاجر", "neutral", 1.2),
+        s("mob.wandering_trader.haggle", "تفاوض التاجر", "neutral", 1.2),
+        s("mob.wandering_trader.yes", "موافقة التاجر", "neutral", 0.9),
+        s("mob.wandering_trader.no", "رفض التاجر", "neutral", 0.9),
+        s("mob.wandering_trader.hurt", "تألم التاجر", "neutral", 0.6),
+        s("mob.wandering_trader.death", "موت التاجر", "neutral", 1.2)
+      ]},
+      { id: "iron_golem", ar: "الآيرون غولم", en: "Iron Golem", emoji: "🤖", cat: "villager_player", color: "#cbd5e1", slots: [
+        s("mob.irongolem.hit", "ضرب الآيرون غولم", "neutral", 0.7),
+        s("mob.irongolem.death", "موت الآيرون غولم", "neutral", 1.5),
+        s("mob.irongolem.throw", "رمي الخصم", "neutral", 0.8),
+        s("mob.irongolem.repair", "إصلاح الغولم", "neutral", 0.9)
+      ]},
+      { id: "snow_golem", ar: "رجل الثلج", en: "Snow Golem", emoji: "⛄", cat: "villager_player", color: "#e0f2fe", slots: [
+        s("mob.snowgolem.hurt", "تألم رجل الثلج", "neutral", 0.5),
+        s("mob.snowgolem.death", "موت رجل الثلج", "neutral", 0.8),
+        s("mob.snowgolem.shoot", "رمي كرة الثلج", "neutral", 0.4)
+      ]},
+      { id: "player", ar: "اللاعب", en: "Player", emoji: "🧑", cat: "villager_player", color: "#38bdf8", slots: [
+        s("game.player.hurt", "تألم اللاعب", "player", 0.5),
+        s("game.player.die", "موت اللاعب", "player", 1.0),
+        s("random.eat", "أكل الطعام", "player", 0.6),
+        s("random.drink", "شرب الجرعة", "player", 0.6),
+        s("random.burp", "تجشؤ", "player", 0.8)
+      ]}
+    ];
+
+    /* =========================================================================
+       2) الحالة والتخزين المحلي (IndexedDB)
+       ========================================================================= */
+    const DB_NAME = "sormo_voice_mod_db_v1";
+    const DB_STORE = "kv";
+    let db = null;
+
+    let customMobs = [];      // User-added mobs
+    let extraSlots = {};      // mobId -> array of slot objects
+    let slotConfigs = {};     // eventKey -> { customDur, mode, trim, volume }
+    let recordings = {};      // eventKey -> { blob, duration, previewUrl }
+
+    let activeCat = "all";
+    let searchTerm = "";
+    let activeMobId = null;
+    let micState = "pending"; // pending | granted | denied
+    let pendingSlot = null;
+
+    // Recording runtime
+    let recEventKey = null;
+    let mediaRecorder = null;
+    let recStream = null;
+    let recChunks = [];
+    let recCtx = null;
+    let recAnalyser = null;
+    let recRaf = null;
+    let recStart = 0;
+    let recAutoStopped = false;
+
+    // Mic test runtime
+    let testStream = null;
+    let testCtx = null;
+    let testRaf = null;
+
+    // Export runtime
+    let exportCache = null;
+    let activeExpTab = "tree";
+
+    function openDB() {
+      return new Promise(res => {
+        if (!window.indexedDB) return res(null);
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => { req.result.createObjectStore(DB_STORE); };
+          req.onsuccess = () => { db = req.result; res(db); };
+          req.onerror = () => res(null);
+        } catch (e) { res(null); }
+      });
+    }
+    function dbGet(key) {
+      return new Promise(res => {
+        if (!db) return res(null);
+        try {
+          const tx = db.transaction(DB_STORE, "readonly");
+          const r = tx.objectStore(DB_STORE).get(key);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => res(null);
+        } catch (e) { res(null); }
+      });
+    }
+    function dbSet(key, val) {
+      return new Promise(res => {
+        if (!db) return res(false);
+        try {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).put(val, key);
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => res(false);
+        } catch (e) { res(false); }
+      });
+    }
+    function dbDel(key) {
+      return new Promise(res => {
+        if (!db) return res(false);
+        try {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).delete(key);
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => res(false);
+        } catch (e) { res(false); }
+      });
+    }
+
+    async function persistMeta() {
+      setSaveDot("amber", "جاري الحفظ...");
+      await dbSet("meta", {
+        customMobs,
+        extraSlots,
+        slotConfigs,
+        packName: document.getElementById("packNameInput").value,
+        packDesc: document.getElementById("packDescInput").value,
+        sampleRate: document.getElementById("sampleRateSelect").value
+      });
+      setSaveDot("green", "محفوظ تلقائياً");
+    }
+
+    function setSaveDot(color, txt) {
+      const dot = document.getElementById("saveDot");
+      dot.className = "dot " + color;
+      document.getElementById("saveText").textContent = txt;
+    }
+
+    async function restoreAll() {
+      await openDB();
+      const meta = await dbGet("meta");
+      if (meta) {
+        if (Array.isArray(meta.customMobs)) customMobs = meta.customMobs;
+        if (meta.extraSlots) extraSlots = meta.extraSlots;
+        if (meta.slotConfigs) slotConfigs = meta.slotConfigs;
+        if (meta.packName) document.getElementById("packNameInput").value = meta.packName;
+        if (meta.packDesc) document.getElementById("packDescInput").value = meta.packDesc;
+        if (meta.sampleRate) document.getElementById("sampleRateSelect").value = meta.sampleRate;
+      }
+      const keys = (await dbGet("rec_keys")) || [];
+      for (const k of keys) {
+        const item = await dbGet("rec:" + k);
+        if (item && item.blob) {
+          recordings[k] = { blob: item.blob, duration: item.duration, previewUrl: URL.createObjectURL(item.blob) };
+        }
+      }
+      updateHeaderStats();
+      renderChips();
+      renderGrid();
+    }
+
+    async function saveRecordingDB(eventKey, blob, duration) {
+      if (recordings[eventKey]?.previewUrl) URL.revokeObjectURL(recordings[eventKey].previewUrl);
+      recordings[eventKey] = { blob, duration, previewUrl: URL.createObjectURL(blob) };
+      await dbSet("rec:" + eventKey, { blob, duration });
+      await dbSet("rec_keys", Object.keys(recordings));
+      updateHeaderStats();
+    }
+
+    async function deleteRecordingDB(eventKey) {
+      if (recordings[eventKey]?.previewUrl) URL.revokeObjectURL(recordings[eventKey].previewUrl);
+      delete recordings[eventKey];
+      await dbDel("rec:" + eventKey);
+      await dbSet("rec_keys", Object.keys(recordings));
+      updateHeaderStats();
+    }
+
+    /* =========================================================================
+       3) أدوات مساعدة
+       ========================================================================= */
+    function allMobs() { return [...BASE_MOBS, ...customMobs]; }
+    function getMobById(id) { return allMobs().find(m => m.id === id); }
+    function getMobSlots(mob) {
+      const targetMob = mob.aliasOf ? (getMobById(mob.aliasOf) || mob) : mob;
+      return [...(targetMob.slots || []), ...(extraSlots[targetMob.id] || [])];
+    }
+    function getCfg(key, defaultDur = 1.5) {
+      if (!slotConfigs[key]) slotConfigs[key] = { customDur: null, mode: "free", trim: false, volume: 1.0 };
+      const c = slotConfigs[key];
+      return { ...c, targetDur: typeof c.customDur === "number" ? c.customDur : defaultDur };
+    }
+    function fmt(n) { return Number(n).toFixed(1); }
+    function toast(msg, type = "info") {
+      const icon = { success: "✅", error: "⚠️", warn: "⚠️", info: "ℹ️" }[type] || "ℹ️";
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+      document.getElementById("toastWrap").appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 220); }, 3600);
+    }
+    function safeAscii(key) {
+      return key.toLowerCase().replace(/[^a-z0-9]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") || "sound";
+    }
+    function uuidV4() {
+      if (window.crypto?.randomUUID) { try { return crypto.randomUUID(); } catch (e) {} }
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16);
+      });
+    }
+
+    function updateHeaderStats() {
+      const keys = Object.keys(recordings);
+      const count = keys.length;
+      const sr = parseInt(document.getElementById("sampleRateSelect").value, 10) || 22050;
+      let totalSec = 0;
+      for (const k of keys) totalSec += (recordings[k].duration || 0);
+      const estMB = ((totalSec * sr * 2) / (1024 * 1024)).toFixed(2);
+      document.getElementById("recCountPill").textContent = `${count} صوت مسجّل`;
+      document.getElementById("estSizePill").textContent = `≈ ${estMB} MB`;
+    }
+
+    function updateMicDot() {
+      const dot = document.getElementById("micDot");
+      const txt = document.getElementById("micStateText");
+      if (micState === "granted") { dot.className = "dot green"; txt.textContent = "الحالة: موافق ومفعّل ✓"; }
+      else if (micState === "denied") { dot.className = "dot red"; txt.textContent = "الحالة: مرفوض أو محجوب ✗"; }
+      else { dot.className = "dot"; txt.textContent = "الحالة: قيد الانتظار"; }
+    }
+
+    function playTimingBeep(dur) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return toast("متصفحك لا يدعم Web Audio API.", "warn");
+      try {
+        const ctx = new AC();
+        const beep = (f, d, v) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = f;
+          g.gain.setValueAtTime(v, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(); o.stop(ctx.currentTime + d);
+        };
+        beep(640, 0.1, 0.14);
+        setTimeout(() => { beep(880, 0.2, 0.18); setTimeout(() => ctx.close(), 300); }, Math.max(200, dur * 1000));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       4) عرض الفئات والبطاقات
+       ========================================================================= */
+    function renderChips() {
+      const list = allMobs();
+      const wrap = document.getElementById("categoryChips");
+      wrap.innerHTML = CATEGORIES.map(c => {
+        let count = 0;
+        if (c.id === "all") count = list.length;
+        else if (c.id === "recorded") count = list.filter(m => getMobSlots(m).some(sl => !!recordings[sl.key])).length;
+        else count = list.filter(m => m.cat === c.id).length;
+        const cls = `chip ${c.id === "recorded" ? "recorded-toggle" : ""} ${activeCat === c.id ? "active" : ""}`;
+        return `<button type="button" class="${cls}" data-cat="${c.id}">${c.label} (${count})</button>`;
+      }).join("");
+    }
+
+    function renderGrid() {
+      const q = searchTerm.trim().toLowerCase();
+      const filtered = allMobs().filter(m => {
+        const slots = getMobSlots(m);
+        if (activeCat === "recorded" && !slots.some(sl => !!recordings[sl.key])) return false;
+        if (activeCat !== "all" && activeCat !== "recorded" && m.cat !== activeCat) return false;
+        if (!q) return true;
+        return m.ar.toLowerCase().includes(q) || m.en.toLowerCase().includes(q) || slots.some(sl => sl.key.toLowerCase().includes(q));
+      });
+
+      document.getElementById("catalogCounter").textContent = `${filtered.length} / ${allMobs().length} كائن / موب`;
+      const grid = document.getElementById("mobsGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (!filtered.length) { grid.innerHTML = ""; empty.style.display = "block"; return; }
+      empty.style.display = "none";
+
+      grid.innerHTML = filtered.map(m => {
+        const slots = getMobSlots(m);
+        const done = slots.filter(sl => !!recordings[sl.key]).length;
+        const badge = m.aliasOf
+          ? `<span class="status-tag alias">مشترك</span>`
+          : (done > 0 ? `<span class="status-tag done">${done}/${slots.length} أصوات</span>` : `<span class="status-tag empty">0/${slots.length}</span>`);
+        return `
+          <article class="mob-card ${done > 0 ? "has-rec" : ""}" style="--accent:${m.color || "#2ecc71"}" onclick="openStudio('${m.id}')">
+            <div class="mob-card-bar"></div>
+            <div class="mob-card-body">
+              <div class="mob-top">
+                <div class="mob-avatar-wrap">
+                  <div class="mob-avatar">${m.emoji || "👾"}</div>
+                  <div style="min-width:0">
+                    <div class="mob-ar">${m.ar}</div>
+                    <div class="mob-en">${m.en}</div>
+                  </div>
+                </div>
+                ${badge}
+              </div>
+              <div class="mob-footer">
+                <span>${m.aliasOf ? "يفتح أصوات الكائن الأصلي" : `${slots.length} أحداث صوتية`}</span>
+                <span style="color:var(--emerald);font-weight:800">فتح ←</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================================
+       5) استوديو التسجيل للموب
+       ========================================================================= */
+    window.openStudio = function(mobId) {
+      const mob = getMobById(mobId);
+      if (!mob) return;
+      activeMobId = mob.aliasOf ? mob.aliasOf : mob.id;
+      const targetMob = getMobById(activeMobId);
+
+      document.getElementById("studioAvatar").textContent = targetMob.emoji || "👾";
+      document.getElementById("studioTitleAr").textContent = mob.aliasOf ? `${mob.ar} ← (${targetMob.ar})` : targetMob.ar;
+      document.getElementById("studioTitleEn").textContent = targetMob.en;
+
+      const noteBox = document.getElementById("studioNoteBox");
+      const notes = [];
+      if (mob.aliasNote) notes.push("🔗 " + mob.aliasNote);
+      if (targetMob.note) notes.push("ℹ️ " + targetMob.note);
+      if (notes.length) { noteBox.innerHTML = notes.join("<br/>"); noteBox.style.display = "block"; }
+      else noteBox.style.display = "none";
+
+      document.getElementById("deleteCustomMobBtn").style.display = targetMob.isCustom ? "inline-flex" : "none";
+      document.getElementById("addSlotForm").style.display = "none";
+      renderStudioSlots();
+      document.getElementById("studioModal").classList.add("open");
+    };
+
+    function renderStudioSlots() {
+      const mob = getMobById(activeMobId);
+      if (!mob) return;
+      const slots = getMobSlots(mob);
+      const wrap = document.getElementById("studioSlots");
+
+      wrap.innerHTML = slots.map(sl => {
+        const cfg = getCfg(sl.key, sl.dur);
+        const rec = recordings[sl.key];
+        const isRec = recEventKey === sl.key;
+        const canTrim = rec && rec.duration > cfg.targetDur + 0.05;
+        let cmpHtml = "";
+        if (rec) {
+          const diff = rec.duration - cfg.targetDur;
+          const cmpLabel = diff < -0.2 ? `أقصر بـ ${fmt(Math.abs(diff))}ث` : (Math.abs(diff) <= 0.2 ? "مطابق تقريباً ✓" : `أطول بـ ${fmt(diff)}ث`);
+          cmpHtml = `
+            <div class="compare-box">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px">
+                <span>صوتك: <strong>${fmt(rec.duration)}ث</strong> / المرجع: <strong>~${fmt(cfg.targetDur)}ث</strong></span>
+                <span class="status-tag ${Math.abs(diff) <= 0.2 ? "done" : "alias"}">${cmpLabel}</span>
+              </div>
+              <audio class="audio-preview" controls src="${rec.previewUrl}"></audio>
+              ${canTrim ? `
+                <div class="mode-pills">
+                  <button type="button" class="mode-pill ${!cfg.trim ? "active" : ""}" onclick="setSlotTrim('${sl.key}', false)">إبقاء الصوت كاملاً</button>
+                  <button type="button" class="mode-pill ${cfg.trim ? "active" : ""}" onclick="setSlotTrim('${sl.key}', true)">قص للمدة الأصلية (Fade-Out 25ms)</button>
+                </div>
+              ` : ""}
+              <div class="vol-row">
+                <span>علو الصوت: <strong>${Number(cfg.volume).toFixed(1)}×</strong></span>
+                <input type="range" min="0.5" max="2.0" step="0.1" value="${cfg.volume}" oninput="setSlotVol('${sl.key}', this.value)" />
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <button type="button" class="btn btn-cyan-soft btn-sm" onclick="applyToAllSlots('${sl.key}')">📋 تطبيق هذا الصوت على كل خانات الموب</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeSlotRec('${sl.key}')">🗑️ حذف</button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="slot-card ${rec ? "recorded" : ""} ${isRec ? "recording" : ""}">
+            <div class="slot-head">
+              <strong style="font-size:14px;color:#fff">${sl.label}</strong>
+              <span class="event-badge mono">${sl.key}</span>
+            </div>
+            ${sl.note ? `<div style="font-size:11.5px;color:#fde68a">${sl.note}</div>` : ""}
+            <div class="dur-row">
+              <span>⏱️ المدة الأصلية التقريبية: <strong>~${fmt(cfg.targetDur)} ثانية</strong></span>
+              <div style="display:flex;gap:5px">
+                <button type="button" class="btn btn-surface btn-sm" onclick="playTimingBeep(${cfg.targetDur})">🔔 مؤقت التوقيت</button>
+                <button type="button" class="btn btn-surface btn-sm" onclick="editSlotDur('${sl.key}', ${sl.dur})">✏️</button>
+              </div>
+            </div>
+            <div class="mode-pills">
+              <button type="button" class="mode-pill ${cfg.mode === "free" ? "active" : ""}" onclick="setSlotMode('${sl.key}', 'free')">حر (طول مفتوح)</button>
+              <button type="button" class="mode-pill ${cfg.mode === "auto" ? "active" : ""}" onclick="setSlotMode('${sl.key}', 'auto')">إيقاف تلقائي عند المدة الأصلية</button>
+            </div>
+            ${isRec ? `
+              <div class="live-box">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800">
+                  <span style="color:#fca5a5">● جاري التسجيل...</span>
+                  <span id="liveTxt" class="mono">0.00s / ~${fmt(cfg.targetDur)}s</span>
+                </div>
+                <canvas id="liveCanvas" class="live-canvas" width="320" height="34"></canvas>
+                <div class="prog-track">
+                  <div id="liveFill" class="prog-fill"></div>
+                  <div id="liveTick" class="prog-tick" style="right:85%"></div>
+                  <span id="liveTickLbl" class="prog-tick-lbl" style="right:85%">~${fmt(cfg.targetDur)}ث</span>
+                </div>
+              </div>
+            ` : ""}
+            <div class="slot-actions">
+              ${isRec
+                ? `<button type="button" class="btn btn-danger" onclick="stopRec()">⏹️ إيقاف وحفظ</button>`
+                : `<button type="button" class="btn btn-emerald" onclick="startRec('${sl.key}', ${sl.dur})">🎙️ ${rec ? "إعادة التسجيل" : "تسجيل"}</button>
+                   <label class="btn btn-surface" style="cursor:pointer">📁 رفع ملف صوتي<input type="file" accept=".mp3,.wav,.ogg,.m4a,.webm,audio/*" style="display:none" onchange="uploadSlotFile('${sl.key}', this.files[0]); this.value='';" /></label>`
+              }
+            </div>
+            ${cmpHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.setSlotMode = (k, mode) => { getCfg(k); slotConfigs[k].mode = mode; persistMeta(); renderStudioSlots(); };
+    window.setSlotTrim = (k, trim) => { getCfg(k); slotConfigs[k].trim = trim; persistMeta(); renderStudioSlots(); };
+    window.setSlotVol = (k, val) => { getCfg(k); slotConfigs[k].volume = parseFloat(val) || 1.0; persistMeta(); };
+    window.editSlotDur = (k, defDur) => {
+      const cfg = getCfg(k, defDur);
+      const val = prompt("أدخل المدة المرجعية بالثواني (من 0.2 إلى 30):", fmt(cfg.targetDur));
+      if (val === null) return;
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 0.2 || num > 30) return toast("أدخل رقماً بين 0.2 و 30 ثانية.", "warn");
+      slotConfigs[k].customDur = Math.round(num * 10) / 10;
+      persistMeta();
+      renderStudioSlots();
+    };
+    window.removeSlotRec = async k => { await deleteRecordingDB(k); renderStudioSlots(); renderChips(); renderGrid(); };
+    window.applyToAllSlots = async srcKey => {
+      const src = recordings[srcKey];
+      const mob = getMobById(activeMobId);
+      if (!src || !mob) return;
+      const slots = getMobSlots(mob);
+      for (const sl of slots) {
+        if (sl.key !== srcKey) await saveRecordingDB(sl.key, src.blob, src.duration);
+      }
+      toast(`تم تطبيق الصوت على جميع خانات ${mob.ar}!`, "success");
+      renderStudioSlots(); renderChips(); renderGrid();
+    };
+
+    /* =========================================================================
+       6) الميكروفون والتسجيل المباشر
+       ========================================================================= */
+    function getMicConstraints() {
+      const audio = {
+        noiseSuppression: document.getElementById("optNoise").checked,
+        echoCancellation: document.getElementById("optEcho").checked,
+        autoGainControl: document.getElementById("optGain").checked
+      };
+      const devId = document.getElementById("micDeviceSelect").value;
+      if (devId) audio.deviceId = { exact: devId };
+      return { audio };
+    }
+
+    async function loadMicDevices() {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
+      try {
+        const list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+        const sel = document.getElementById("micDeviceSelect");
+        sel.innerHTML = `<option value="">الميكروفون الافتراضي</option>` + list.map((d, i) => `<option value="${d.deviceId}">${d.label || "ميكروفون " + (i + 1)}</option>`).join("");
+      } catch (e) {}
+    }
+
+    async function requestMic() {
+      const errBox = document.getElementById("micErrorBox");
+      errBox.style.display = "none";
+      if (!navigator.mediaDevices?.getUserMedia) {
+        micState = "denied"; updateMicDot();
+        errBox.textContent = "الميكروفون غير متاح أو محجوب داخل هذا الإطار (iframe). افتح الصفحة مباشرة في Chrome عبر HTTPS.";
+        errBox.style.display = "block";
+        return;
+      }
+      try {
+        const st = await navigator.mediaDevices.getUserMedia(getMicConstraints());
+        st.getTracks().forEach(t => t.stop());
+        micState = "granted"; updateMicDot();
+        await loadMicDevices();
+        toast("تم تفعيل الميكروفون بنجاح!", "success");
+        if (pendingSlot) {
+          const p = pendingSlot; pendingSlot = null;
+          document.getElementById("micModal").classList.remove("open");
+          startRec(p.key, p.dur);
+        }
+      } catch (err) {
+        micState = "denied"; updateMicDot();
+        errBox.textContent = `تعذّر تفعيل الميكروفون (${err.name}): تأكد من منح الإذن في Chrome أو استخدم رفع الملفات الصوتية.`;
+        errBox.style.display = "block";
+      }
+    }
+
+    function stopMicTest() {
+      if (testRaf) { cancelAnimationFrame(testRaf); testRaf = null; }
+      if (testStream) { testStream.getTracks().forEach(t => t.stop()); testStream = null; }
+      if (testCtx) { try { testCtx.close(); } catch (e) {} testCtx = null; }
+      document.getElementById("micMeterFill").style.width = "0%";
+      document.getElementById("testMicBtn").textContent = "🔊 بدء الاختبار";
+    }
+
+    window.startRec = async function(eventKey, defaultDur) {
+      if (micState !== "granted") {
+        pendingSlot = { key: eventKey, dur: defaultDur };
+        document.getElementById("micModal").classList.add("open");
+        return;
+      }
+      if (mediaRecorder && mediaRecorder.state === "recording") stopRec();
+      stopMicTest();
+
+      try {
+        recStream = await navigator.mediaDevices.getUserMedia(getMicConstraints());
+        recEventKey = eventKey;
+        recChunks = [];
+        recAutoStopped = false;
+
+        const mimes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+        const chosen = mimes.find(m => window.MediaRecorder?.isTypeSupported(m)) || "";
+        mediaRecorder = chosen ? new MediaRecorder(recStream, { mimeType: chosen }) : new MediaRecorder(recStream);
+        mediaRecorder.ondataavailable = e => { if (e.data?.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          const k = recEventKey;
+          const elapsed = (performance.now() - recStart) / 1000;
+          cleanupRec();
+          const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || chosen || "audio/webm" });
+          await saveRecordingDB(k, blob, Math.max(0.1, elapsed));
+          toast(`تم حفظ التسجيل (${fmt(elapsed)} ث)`, "success");
+          renderStudioSlots(); renderChips(); renderGrid();
+        };
+
+        // Analyser for live meter
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          recCtx = new AC();
+          if (recCtx.state === "suspended") await recCtx.resume();
+          const src = recCtx.createMediaStreamSource(recStream);
+          recAnalyser = recCtx.createAnalyser();
+          recAnalyser.fftSize = 64;
+          src.connect(recAnalyser);
+        }
+
+        mediaRecorder.start();
+        recStart = performance.now();
+        renderStudioSlots();
+        const cfg = getCfg(eventKey, defaultDur);
+        const loop = () => {
+          if (recEventKey !== eventKey || !mediaRecorder || mediaRecorder.state !== "recording") return;
+          const elapsed = (performance.now() - recStart) / 1000;
+          if (cfg.mode === "auto" && elapsed >= cfg.targetDur && !recAutoStopped) { recAutoStopped = true; stopRec(); return; }
+          if (elapsed >= 60 && !recAutoStopped) { recAutoStopped = true; stopRec(); return; }
+
+          const txt = document.getElementById("liveTxt");
+          const fill = document.getElementById("liveFill");
+          const tick = document.getElementById("liveTick");
+          const lbl = document.getElementById("liveTickLbl");
+          if (txt && fill && tick && lbl) {
+            txt.textContent = `${elapsed.toFixed(2)}s / ~${fmt(cfg.targetDur)}s`;
+            const scale = Math.max(cfg.targetDur, elapsed * 1.05, 0.5);
+            const pct = Math.min(100, (elapsed / scale) * 100);
+            const tPct = Math.min(100, (cfg.targetDur / scale) * 100);
+            fill.style.width = pct + "%";
+            tick.style.right = tPct + "%";
+            lbl.style.right = tPct + "%";
+            const ratio = elapsed / cfg.targetDur;
+            fill.style.backgroundColor = ratio < 0.85 ? "var(--cyan)" : (ratio <= 1.15 ? "var(--emerald)" : "var(--purple)");
+          }
+          const cv = document.getElementById("liveCanvas");
+          if (cv && recAnalyser) {
+            const c = cv.getContext("2d");
+            const data = new Uint8Array(recAnalyser.frequencyBinCount);
+            recAnalyser.getByteFrequencyData(data);
+            c.clearRect(0, 0, cv.width, cv.height);
+            const bw = cv.width / data.length;
+            for (let i = 0; i < data.length; i++) {
+              const h = (data[i] / 255) * cv.height;
+              c.fillStyle = "#2ecc71";
+              c.fillRect(i * bw, cv.height - h, bw - 2, h);
+            }
+          }
+          recRaf = requestAnimationFrame(loop);
+        };
+        recRaf = requestAnimationFrame(loop);
+      } catch (err) {
+        cleanupRec();
+        toast("تعذّر بدء التسجيل: " + err.message, "error");
+      }
+    };
+
+    window.stopRec = function() {
+      if (recRaf) { cancelAnimationFrame(recRaf); recRaf = null; }
+      if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+      else { cleanupRec(); renderStudioSlots(); }
+    };
+
+    function cleanupRec() {
+      if (recRaf) { cancelAnimationFrame(recRaf); recRaf = null; }
+      if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+      if (recCtx) { try { recCtx.close(); } catch (e) {} recCtx = null; recAnalyser = null; }
+      recEventKey = null;
+    }
+
+    window.uploadSlotFile = async function(eventKey, file) {
+      if (!file) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AC();
+        const buf = await ctx.decodeAudioData((await file.arrayBuffer()).slice(0));
+        const dur = buf.duration;
+        ctx.close();
+        await saveRecordingDB(eventKey, file, dur);
+        toast(`تم رفع "${file.name}" (${fmt(dur)} ث)`, "success");
+        renderStudioSlots(); renderChips(); renderGrid();
+      } catch (e) {
+        toast("تعذّر قراءة الملف الصوتي. استخدم MP3 أو WAV أو OGG أو M4A.", "error");
+      }
+    };
+
+    /* =========================================================================
+       7) التحويل إلى WAV 16-bit PCM + بناء ZIP خالص + التصدير
+       ========================================================================= */
+    async function blobToWavBytes(blob, targetSr, trimDur, volume, normalize) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      const decoded = await ctx.decodeAudioData((await blob.arrayBuffer()).slice(0));
+      ctx.close();
+
+      const len = decoded.length;
+      const mono = new Float32Array(len);
+      for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+        const d = decoded.getChannelData(ch);
+        for (let i = 0; i < len; i++) mono[i] += d[i] / decoded.numberOfChannels;
+      }
+
+      const outLen = Math.max(1, Math.round(decoded.duration * targetSr));
+      let samples;
+      try {
+        const off = new OfflineAudioContext(1, outLen, targetSr);
+        const ab = off.createBuffer(1, mono.length, decoded.sampleRate);
+        ab.copyToChannel(mono, 0);
+        const src = off.createBufferSource();
+        src.buffer = ab; src.connect(off.destination); src.start(0);
+        samples = (await off.startRendering()).getChannelData(0).slice();
+      } catch (e) {
+        samples = mono;
+      }
+
+      if (trimDur && samples.length > Math.round(trimDur * targetSr)) {
+        const tLen = Math.max(1, Math.round(trimDur * targetSr));
+        samples = samples.slice(0, tLen);
+        const fade = Math.min(samples.length, Math.round(0.025 * targetSr));
+        for (let i = 0; i < fade; i++) samples[samples.length - fade + i] *= 1 - (i / fade);
+      }
+
+      if (normalize) {
+        let peak = 0;
+        for (let i = 0; i < samples.length; i++) { const a = Math.abs(samples[i]); if (a > peak) peak = a; }
+        if (peak > 0.001) { const g = 0.95 / peak; for (let i = 0; i < samples.length; i++) samples[i] *= g; }
+      }
+      if (volume !== 1.0) {
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.max(-1, Math.min(1, samples[i] * volume));
+      }
+
+      const buf = new ArrayBuffer(44 + samples.length * 2);
+      const v = new DataView(buf);
+      const ws = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+      ws(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); ws(8, "WAVE");
+      ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, targetSr, true); v.setUint32(28, targetSr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      ws(36, "data"); v.setUint32(40, samples.length * 2, true);
+      let off = 44;
+      for (let i = 0; i < samples.length; i++, off += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return new Uint8Array(buf);
+    }
+
+    const CRC_T = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c >>> 0; }
+      return t;
+    })();
+    function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+    function buildZip(entries) {
+      const enc = new TextEncoder(), loc = [], cen = []; let offset = 0;
+      for (const e of entries) {
+        const n = enc.encode(e.path), d = e.data, c = crc32(d), sz = d.length;
+        const lh = new ArrayBuffer(30 + n.length), lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+        lv.setUint32(14, c, true); lv.setUint32(18, sz, true); lv.setUint32(22, sz, true); lv.setUint16(26, n.length, true);
+        new Uint8Array(lh).set(n, 30); loc.push(new Uint8Array(lh), d);
+        const ch = new ArrayBuffer(46 + n.length), cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+        cv.setUint32(16, c, true); cv.setUint32(20, sz, true); cv.setUint32(24, sz, true); cv.setUint16(28, n.length, true); cv.setUint32(42, offset, true);
+        new Uint8Array(ch).set(n, 46); cen.push(new Uint8Array(ch));
+        offset += 30 + n.length + sz;
+      }
+      const cSz = cen.reduce((a, b) => a + b.length, 0);
+      const end = new ArrayBuffer(22), ev = new DataView(end);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cSz, true); ev.setUint32(16, offset, true);
+      const out = new Uint8Array(offset + cSz + 22); let p = 0;
+      for (const x of loc) { out.set(x, p); p += x.length; }
+      for (const x of cen) { out.set(x, p); p += x.length; }
+      out.set(new Uint8Array(end), p);
+      return out;
+    }
+
+    function drawPackIcon() {
+      const cv = document.getElementById("packIconCanvas"), c = cv.getContext("2d");
+      c.fillStyle = "#0e1217"; c.fillRect(0, 0, 128, 128);
+      c.fillStyle = "#2ecc71";
+      c.fillRect(0, 0, 128, 8); c.fillRect(0, 120, 128, 8); c.fillRect(0, 0, 8, 128); c.fillRect(120, 0, 8, 128);
+      c.fillRect(48, 28, 32, 44);
+      c.fillStyle = "#e2e8f0"; c.fillRect(36, 56, 8, 20); c.fillRect(84, 56, 8, 20); c.fillRect(36, 76, 56, 8); c.fillRect(60, 84, 8, 16); c.fillRect(44, 100, 40, 8);
+      c.fillStyle = "#38bdf8"; c.fillRect(22, 42, 6, 28); c.fillRect(100, 42, 6, 28);
+    }
+
+    function buildManifestAndSoundsPreview() {
+      const name = document.getElementById("packNameInput").value.trim() || "مود أصواتي - Sormo";
+      const desc = document.getElementById("packDescInput").value.trim() || "أصوات موبز مخصصة";
+      const manifest = {
+        format_version: 2,
+        header: { name, description: desc, uuid: uuidV4(), version: [1, 0, 0], min_engine_version: [1, 21, 0] },
+        modules: [{ type: "resources", uuid: uuidV4(), version: [1, 0, 0] }]
+      };
+      const sound_definitions = {};
+      const tree = ["manifest.json", "pack_icon.png", "sounds/sound_definitions.json"];
+      const seen = new Set();
+      for (const m of allMobs()) {
+        if (m.aliasOf) continue;
+        for (const sl of getMobSlots(m)) {
+          if (!recordings[sl.key] || seen.has(sl.key)) continue;
+          seen.add(sl.key);
+          const fn = `sounds/custom/${safeAscii(sl.key)}`;
+          sound_definitions[sl.key] = { category: sl.category || "neutral", sounds: [{ name: fn, volume: 1.0 }] };
+          tree.push(fn + ".wav");
+        }
+      }
+      return { manifest, soundDefsObj: { format_version: "1.14.0", sound_definitions }, tree };
+    }
+
+    function renderExportTab() {
+      const p = buildManifestAndSoundsPreview();
+      const box = document.getElementById("exportPreview");
+      if (activeExpTab === "tree") box.textContent = p.tree.join("\n");
+      else if (activeExpTab === "manifest") box.textContent = JSON.stringify(p.manifest, null, 2);
+      else box.textContent = JSON.stringify(p.soundDefsObj, null, 2);
+    }
+
+    async function doExport(ext) {
+      const keys = Object.keys(recordings);
+      if (!keys.length) return toast("سجّل صوت موب واحد على الأقل قبل التصدير!", "warn");
+
+      const sr = parseInt(document.getElementById("sampleRateSelect").value, 10) || 22050;
+      const norm = document.getElementById("normalizeCheck").checked;
+      const progWrap = document.getElementById("exportProgWrap");
+      const progFill = document.getElementById("exportProgFill");
+      const progLbl = document.getElementById("exportProgLabel");
+      progWrap.style.display = "block";
+      progFill.style.width = "5%";
+
+      const { manifest, soundDefsObj } = buildManifestAndSoundsPreview();
+      const enc = new TextEncoder();
+      const entries = [
+        { path: "manifest.json", data: enc.encode(JSON.stringify(manifest, null, 2)) },
+        { path: "sounds/sound_definitions.json", data: enc.encode(JSON.stringify(soundDefsObj, null, 2)) }
+      ];
+      const iconBlob = await new Promise(r => document.getElementById("packIconCanvas").toBlob(r, "image/png"));
+      if (iconBlob) entries.push({ path: "pack_icon.png", data: new Uint8Array(await iconBlob.arrayBuffer()) });
+
+      const slotMap = {};
+      for (const m of allMobs()) if (!m.aliasOf) for (const sl of getMobSlots(m)) slotMap[sl.key] = sl;
+
+      let idx = 0;
+      for (const k of keys) {
+        idx++;
+        progLbl.textContent = `جاري تحويل الصوت ${idx} من ${keys.length}...`;
+        progFill.style.width = `${Math.round((idx / keys.length) * 85)}%`;
+        const sl = slotMap[k] || { dur: 1.5 };
+        const cfg = getCfg(k, sl.dur);
+        const wav = await blobToWavBytes(recordings[k].blob, sr, cfg.trim ? cfg.targetDur : null, cfg.volume, norm);
+        entries.push({ path: `sounds/custom/${safeAscii(k)}.wav`, data: wav });
+      }
+
+      progLbl.textContent = "جاري ضغط ملف الحزمة...";
+      progFill.style.width = "95%";
+      const zipBytes = buildZip(entries);
+      progFill.style.width = "100%";
+      progLbl.textContent = `تم التجهيز بنجاح (${(zipBytes.length / 1024).toFixed(1)} KB)`;
+
+      const blob = new Blob([zipBytes], { type: ext === "zip" ? "application/zip" : "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `sormo_mob_sounds.${ext}`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast(`تم إرسال أمر تحميل sormo_mob_sounds.${ext}`, "success");
+    }
+
+    /* =========================================================================
+       8) ربط الأحداث والتشغيل الأولي
+       ========================================================================= */
+    document.getElementById("categoryChips").addEventListener("click", e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      activeCat = b.dataset.cat; renderChips(); renderGrid();
+    });
+    let searchTimer = null;
+    document.getElementById("searchInput").addEventListener("input", e => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { searchTerm = e.target.value; renderGrid(); }, 120);
+    });
+
+    // Studio events
+    document.getElementById("closeStudioBtn").onclick = () => { stopRec(); document.getElementById("studioModal").classList.remove("open"); };
+    document.getElementById("addSlotToMobBtn").onclick = () => { document.getElementById("addSlotForm").style.display = "block"; };
+    document.getElementById("cancelNewSlotBtn").onclick = () => { document.getElementById("addSlotForm").style.display = "none"; };
+    document.getElementById("saveNewSlotBtn").onclick = async () => {
+      const lbl = document.getElementById("newSlotLabel").value.trim();
+      const key = document.getElementById("newSlotEvent").value.trim();
+      const dur = parseFloat(document.getElementById("newSlotDur").value) || 1.2;
+      const cat = document.getElementById("newSlotCat").value;
+      if (!lbl || !key) return toast("أدخل اسم الصوت ومفتاح الحدث.", "warn");
+      if (!extraSlots[activeMobId]) extraSlots[activeMobId] = [];
+      extraSlots[activeMobId].push(s(key, lbl, cat, dur));
+      await persistMeta();
+      document.getElementById("addSlotForm").style.display = "none";
+      document.getElementById("newSlotLabel").value = ""; document.getElementById("newSlotEvent").value = "";
+      renderStudioSlots(); renderChips(); renderGrid();
+    };
+    document.getElementById("deleteCustomMobBtn").onclick = async () => {
+      customMobs = customMobs.filter(m => m.id !== activeMobId);
+      await persistMeta();
+      document.getElementById("studioModal").classList.remove("open");
+      renderChips(); renderGrid();
+    };
+
+    // Custom mob modal
+    document.getElementById("openCustomMobBtn").onclick = () => document.getElementById("customMobModal").classList.add("open");
+    document.getElementById("closeCustomMobBtn").onclick = () => document.getElementById("customMobModal").classList.remove("open");
+    document.getElementById("cancelCustomMobBtn").onclick = () => document.getElementById("customMobModal").classList.remove("open");
+    document.getElementById("saveCustomMobBtn").onclick = async () => {
+      const ar = document.getElementById("cmAr").value.trim();
+      const en = document.getElementById("cmEn").value.trim() || "Custom Mob";
+      const emoji = document.getElementById("cmEmoji").value.trim() || "✨";
+      const key = document.getElementById("cmEvent").value.trim();
+      const dur = parseFloat(document.getElementById("cmDur").value) || 1.5;
+      const cat = document.getElementById("cmSoundCat").value;
+      if (!ar || !key) return toast("أدخل الاسم العربي ومفتاح الحدث الصوتي.", "warn");
+      customMobs.push({ id: "custom_" + Date.now(), ar, en, emoji, cat: "custom", color: "#38bdf8", isCustom: true, slots: [s(key, "الصوت الأساسي", cat, dur)] });
+      await persistMeta();
+      document.getElementById("customMobModal").classList.remove("open");
+      document.getElementById("cmAr").value = ""; document.getElementById("cmEn").value = ""; document.getElementById("cmEvent").value = "";
+      toast("تمت إضافة الموب المخصص بنجاح!", "success");
+      renderChips(); renderGrid();
+    };
+
+    // Mic modal
+    document.getElementById("openMicBtn").onclick = () => document.getElementById("micModal").classList.add("open");
+    document.getElementById("closeMicBtn").onclick = () => { stopMicTest(); document.getElementById("micModal").classList.remove("open"); };
+    document.getElementById("skipMicBtn").onclick = () => { stopMicTest(); document.getElementById("micModal").classList.remove("open"); };
+    document.getElementById("micConsentCheck").onchange = e => { document.getElementById("allowMicBtn").disabled = !e.target.checked; };
+    document.getElementById("allowMicBtn").onclick = requestMic;
+    document.getElementById("testMicBtn").onclick = async () => {
+      if (testStream) return stopMicTest();
+      try {
+        testStream = await navigator.mediaDevices.getUserMedia(getMicConstraints());
+        const AC = window.AudioContext || window.webkitAudioContext;
+        testCtx = new AC();
+        const an = testCtx.createAnalyser(); an.fftSize = 128;
+        testCtx.createMediaStreamSource(testStream).connect(an);
+        const arr = new Uint8Array(an.frequencyBinCount);
+        document.getElementById("testMicBtn").textContent = "⏹️ إيقاف الاختبار";
+        const step = () => {
+          an.getByteFrequencyData(arr);
+          const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+          document.getElementById("micMeterFill").style.width = Math.min(100, Math.round((avg / 100) * 100)) + "%";
+          testRaf = requestAnimationFrame(step);
+        };
+        step();
+      } catch (e) { stopMicTest(); toast("تعذّر اختبار الميكروفون.", "error"); }
+    };
+
+    // Export modal
+    document.getElementById("openExportBtn").onclick = () => {
+      document.getElementById("exportSummaryText").textContent = `${Object.keys(recordings).length} صوت مسجّل`;
+      document.getElementById("exportProgWrap").style.display = "none";
+      renderExportTab();
+      document.getElementById("exportModal").classList.add("open");
+    };
+    document.getElementById("closeExportBtn").onclick = () => document.getElementById("exportModal").classList.remove("open");
+    document.getElementById("exportTabs").addEventListener("click", e => {
+      const b = e.target.closest(".tab-btn"); if (!b) return;
+      activeExpTab = b.dataset.tab;
+      document.querySelectorAll("#exportTabs .tab-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderExportTab();
+    });
+    document.getElementById("dlMcpackBtn").onclick = () => doExport("mcpack");
+    document.getElementById("dlZipBtn").onclick = () => doExport("zip");
+    document.getElementById("sampleRateSelect").onchange = () => { updateHeaderStats(); persistMeta(); };
+    document.getElementById("packNameInput").onchange = persistMeta;
+    document.getElementById("packDescInput").onchange = persistMeta;
+
+    // Clear all
+    document.getElementById("openClearAllBtn").onclick = () => document.getElementById("confirmModal").classList.add("open");
+    document.getElementById("confirmClearNo").onclick = () => document.getElementById("confirmModal").classList.remove("open");
+    document.getElementById("confirmClearYes").onclick = async () => {
+      for (const k of Object.keys(recordings)) await deleteRecordingDB(k);
+      document.getElementById("confirmModal").classList.remove("open");
+      toast("تم مسح جميع التسجيلات.", "info");
+      renderChips(); renderGrid();
+    };
+
+    // Boot
+    try { if (window.self !== window.top) document.getElementById("iframeBanner").classList.add("show"); } catch (e) { document.getElementById("iframeBanner").classList.add("show"); }
+    drawPackIcon();
+    updateMicDot();
+    restoreAll();
+  </script>
+</body>
+</html>
